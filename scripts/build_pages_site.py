@@ -143,14 +143,15 @@ def page(title: str, body: str, rel_prefix: str = "") -> str:
   <a href="{rel_prefix}index.html">홈</a>
   <a href="{rel_prefix}setup.html">설치</a>
   <a href="{rel_prefix}about.html">저장소 안내</a>
-  <a href="{rel_prefix}book/index.html">책 HTML</a>
+  <a href="{rel_prefix}book/index.html">제1권 Git</a>
+  <a href="{rel_prefix}book-volume2/index.html">제2권 CLI</a>
   <a href="https://github.com/woochangkang/ai-socsci-code">GitHub</a>
 </nav>
 <main>
 {body}
 </main>
 <footer>
-  MIT (코드·합성 데이터). 책 HTML 미리보기는 핵심편 배포본이며 원고 저장소는 private다.
+  MIT (코드·합성 데이터). 『AI를 활용한 사회과학 연구』 제1·2권을 제공합니다. 원고 저장소는 private입니다.
 </footer>
 </body>
 </html>
@@ -180,11 +181,17 @@ def main() -> None:
     home_body = f"""
 <article>
   <h1>실습 자료 사이트</h1>
-  <p>『AI를 이용한 사회과학 연구』 핵심편 실습 문서 허브입니다. 소스·데이터는 GitHub에 두고,
-  여기서는 장별 안내와 책 HTML 미리보기를 제공합니다.</p>
+  <p>『AI를 활용한 사회과학 연구』 실습 문서 허브입니다. 소스·데이터는 GitHub에 두고,
+  여기서는 장별 안내와 제1·2권 웹 본문 및 PDF를 제공합니다.</p>
   <p><a href="setup.html">설치 가이드</a> ·
-     <a href="book/index.html"><strong>책 HTML (핵심편)</strong></a> ·
      <a href="https://github.com/woochangkang/ai-socsci-code">저장소</a></p>
+  <h2>시리즈 읽기</h2>
+  <div class="grid">
+    <div class="card"><h2>제1권 · Git과 재현가능한 연구</h2>
+      <p><a href="book/index.html">웹으로 읽기</a> · <a href="book/ai-socsci-volume1.pdf">PDF 다운로드</a></p></div>
+    <div class="card"><h2>제2권 · CLI와 컨텍스트 엔지니어링</h2>
+      <p><a href="book-volume2/index.html">웹으로 읽기</a> · <a href="book-volume2/ai-socsci-volume2.pdf">PDF 다운로드</a></p></div>
+  </div>
   <h2>장별 실습</h2>
   <div class="grid">{''.join(cards)}</div>
 </article>
@@ -238,6 +245,13 @@ def main() -> None:
             encoding="utf-8",
         )
         print("book placeholder written")
+
+    src_volume2 = ROOT / "site" / "book-volume2"
+    if src_volume2.exists():
+        shutil.copytree(src_volume2, OUT / "book-volume2")
+    src_archive = ROOT / "site" / "book-archive"
+    if src_archive.exists():
+        shutil.copytree(src_archive, OUT / "book-archive")
 
     print(f"wrote site to {OUT}")
 
