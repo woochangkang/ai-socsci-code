@@ -9,7 +9,7 @@
 - `reviewed/PROGRESS.md`: 저장된 산출물의 코드 대조·R 재실행·Python 독립 집계·원자료 체크섬 검증을 반영한 검토 후 인계본. 원래 인계 문서의 잘못된 근거를 바로잡았다.
 - `capture/prompt1.txt`, `prompt2.txt`: 실제 지시 전문.
 - `capture/response1.txt`, `response2.txt`: CLI의 최종 응답을 JSON의 `result` 필드에서 그대로 추출.
-- `capture/turn1.jsonl`, `turn2.jsonl`: 도구 호출·결과를 포함한 스트리밍 기록. 텍스트·도구 호출·결과는 보존하고 공개에 불필요한 계정/세션 메타데이터를 제거했다(아래 참조).
+- `capture/turn1.jsonl`, `turn2.jsonl`: 도구 호출·결과를 포함한 스트리밍 기록. 텍스트·도구 호출·결과는 보존하고 공개에 불필요한 계정/세션 메타데이터를 제거했으며, 도구 결과 속 로컬 계정 식별 정보는 중립 자리표시자로 바꿨다(아래 참조).
 - `capture/rscript-output.txt`: 에이전트가 만든 코드를 별도 프로세스에서 다시 실행한 출력.
 - `capture/source-integrity.txt`: 작업 전후 원자료 SHA256 대조.
 - `capture/verification.txt`: Python 표준 라이브러리로 독립 집계한 결과.
@@ -50,4 +50,4 @@ python3 capture_session.py
 
 ## 캡처 공개 처리
 
-원문 응답과 생성 파일은 변경하지 않았다. 공개 스트림은 각 JSON 객체의 계정 UUID·세션 ID·메시지 UUID·요청 ID·소켓 경로 및 모델 내부 사고(`thinking`, `signature`)를 제거한 파생 기록이다. 도구 입력·출력과 최종 답변은 유지했다. 제거한 키와 이벤트 수는 `capture/public-export.json`에 기록했다. 임시 데모 폴더 경로는 실행 문맥이므로 남겨 두었다. 전체 원본 스트림은 실행 당시 임시 폴더 옆의 비공개 보존 폴더에 보관했고 공개 Git 산출물에는 포함하지 않는다.
+원문 응답과 생성 파일은 변경하지 않았다. 공개 스트림은 각 JSON 객체의 계정 UUID·세션 ID·메시지 UUID·요청 ID·소켓 경로 및 모델 내부 사고(`thinking`, `signature`)를 제거한 파생 기록이다. 도구 입력·출력과 최종 답변은 유지하되, `turn2.jsonl`의 `ls -l` 결과에서 로컬 계정이 만든 파일의 소유자와 그룹 열(32곳)만 `user`, `group`으로 바꿨다. 같은 글자 수로 바꿔 열 정렬을 유지했고, 권한, 크기, 날짜, 파일 이름과 명령의 의미는 그대로다. 시스템 항목(`root`, `wheel`)은 식별 정보가 아니어서 남겼다. 따라서 이 스트림은 원본 그대로가 아니라 정제한 공개 파생본이다. 제거한 키, 치환 항목과 이벤트 수는 `capture/public-export.json`에 기록했다. 임시 데모 폴더 경로는 실행 문맥이므로 남겨 두었다. 전체 원본 스트림은 실행 당시 임시 폴더 옆의 비공개 보존 폴더에 보관했고 공개 Git 산출물에는 포함하지 않는다.

@@ -11,5 +11,13 @@
     "rate_limit_info": 2
   },
   "removed_thinking_blocks": 2,
-  "policy": "Preserve text/tool inputs/tool results; omit session identifiers, transport metadata, rate limit metadata and model thinking."
+  "policy": "Preserve text/tool inputs/tool results except local account identifiers; omit session identifiers, transport metadata, rate limit metadata and model thinking; replace local account owner/group in ls -l output with neutral placeholders.",
+  "replaced_values": {
+    "ls_owner_group": {
+      "file": "turn2.jsonl",
+      "count": 32,
+      "replacement": "user group",
+      "scope": "Owner and group columns of ls -l tool results for files created by the local account. System entries such as root wheel are kept. File modes, sizes, dates, names and the meaning of each command are unchanged."
+    }
+  }
 }
