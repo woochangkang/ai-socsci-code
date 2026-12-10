@@ -1,0 +1,4 @@
+ PROGRESS.md              | 17 +++++++++++++++++
+ R/01_gender.R            | 35 +++++++++++++++++++++++++++++++++++
+ output/gender_counts.csv |  3 +++
+ 3 files changed, 55 insertions(+)

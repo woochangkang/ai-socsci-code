@@ -170,7 +170,7 @@ ul.task-list li input[type="checkbox"] {
     <div>
     <div class="quarto-title-meta-heading">공개</div>
     <div class="quarto-title-meta-contents">
-      <p class="date">2026년 12월 10일</p>
+      <p class="date">2026년 12월 11일</p>
     </div>
   </div>
   
@@ -207,9 +207,8 @@ CLI와 컨텍스트 엔지니어링
 <section id="실습-폴더-준비" class="level2">
 <h2 class="anchored" data-anchor-id="실습-폴더-준비">실습 폴더 준비</h2>
 <p>Git과 R, 텍스트 편집기를 준비한다. 운영체제별 터미널과 에이전트 설치는 2.1절에서 안내한다. 새 에이전트 실행에는 해당 서비스의 계정과 이용 조건 확인이 필요하다. 계정 없이도 저장된 지시와 응답을 읽고 R 코드를 재실행할 수 있다. <code>reproduce.py</code>를 쓰려면 Python 3도 필요하다.</p>
-<p>실습 정본은 <a href="https://github.com/woochangkang/ai-socsci-code">ai-socsci-code 저장소</a>의 <code>ch02-cli/</code>다. 제1권의 연습 폴더가 없으면 <code>ch02-cli/end-to-end/starter/</code>의 내용 전체를 별도의 새 연습 폴더로 복사한다. 숨은 <code>.claude/</code>도 포함하고, <code>.gitignore.example</code>을 <code>.gitignore</code>로 바꾼 뒤 <code>R/</code>과 <code>output/</code> 폴더를 만든다. 명령으로 준비하는 순서는 2.2.3절의 준비 단락에 있다. 2.1절의 경로 연습 전에 그 준비 단락까지만 먼저 수행해도 된다.</p>
-<p>starter에는 합성 자료 <code>data-raw/practice_survey.csv</code>, <code>docs/codebook.md</code>, <code>CLAUDE.md</code>와 권한 설정이 들어 있다. Git 이름과 이메일 설정을 마친 뒤 새 연습 폴더에서 <code>git init -b main</code>으로 초기화한다. <code>git status</code>로 원자료가 제외되었는지 확인하고 시작 파일을 검토해 첫 커밋을 남긴다. 본문의 <code>~/my-thesis</code>는 화면 캡처에 쓴 예시 경로이므로 여러분이 준비한 폴더 경로로 바꾼다.</p>
-<p>2.1절에서는 이 폴더로 이동해 자료의 첫 줄을 읽는다. 2.2.3절에 도착했을 때 이미 starter를 준비했다면 복사와 초기화를 반복하지 않는다. 코드가 아직 없는 starter에서 R 실행을 연습하려면 먼저 같은 절의 저장된 코드 재현 절차를 따른다. 제공된 <code>result/</code>와 <code>capture/</code> 원본은 덮어쓰지 않는다.</p>
+<p>실습 정본은 <a href="https://github.com/woochangkang/ai-socsci-code">ai-socsci-code 저장소</a>의 <code>ch02-cli/</code>다. 저장소를 내려받고 연습 폴더를 만드는 명령은 2.1.2절의 “실습 준비” 단락에 한 번만 적었다. 터미널 명령을 처음 익히는 독자도 그 절의 명령 찾아보기를 읽은 뒤 바로 따라 할 수 있다. 제1권의 연습 폴더가 있어도 이 권의 연습은 새 폴더에서 시작하기를 권한다.</p>
+<p>연습 폴더의 출발점은 <code>ch02-cli/end-to-end/starter/</code>다. 여기에는 합성 자료 <code>data-raw/practice_survey.csv</code>, 코드북 <code>docs/codebook.md</code>, 프로젝트 지침 <code>CLAUDE.md</code>와 권한 설정 <code>.claude/settings.json</code>이 들어 있다. 본문 화면 캡처에 보이는 <code>~/my-thesis</code>는 캡처 당시의 예시 경로이므로 여러분이 준비한 폴더 경로로 바꾸어 읽는다. 실습 저장소의 <code>result/</code>와 <code>capture/</code>는 본문이 인용한 원본이므로 덮어쓰지 않는다.</p>
 <table class="caption-top table">
 <colgroup>
 <col style="width: 33%">
@@ -241,7 +240,7 @@ CLI와 컨텍스트 엔지니어링
 </tr>
 </tbody>
 </table>
-<p>실습 자료는 <strong>300명의 합성 자료</strong>이며 실제 조사 응답이 아니다. 저장된 결과는 남성 143명, 여성 157명이다. 수치가 같더라도 새로 만든 코드와 원자료 보존 여부는 직접 확인해야 한다. 명령, 저장할 파일, 에이전트에게 보낼 지시, 실행 결과는 각각 회색 블록, 파란 상자, 붉은 상자, 초록 상자로 구분했다.</p>
+<p>실습 자료는 <strong>300명의 합성 자료</strong>이며 실제 조사 응답이 아니다. 저장된 결과는 남성 143명, 여성 157명이다. 수치가 같더라도 새로 만든 코드와 원자료 보존 여부는 직접 확인해야 한다. 터미널에 입력할 명령은 회색 블록에 담았다. 저장할 파일, 에이전트에게 보낼 지시, 실행 결과는 같은 모양의 상자에 담고 상자 제목으로 역할을 구분했다.</p>
 </section>
 <section id="이-권의-ai-사용-공개-진술-1" class="level2">
 <h2 class="anchored" data-anchor-id="이-권의-ai-사용-공개-진술-1">이 권의 AI 사용 공개 진술</h2>

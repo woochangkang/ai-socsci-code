@@ -1,0 +1,20 @@
+{
+  "cwd": "/private/tmp/ch02-agent-mcrpez3s",
+  "arguments": [
+    "claude",
+    "-p",
+    "--setting-sources",
+    "project",
+    "--strict-mcp-config",
+    "--no-chrome",
+    "--tools",
+    "Read,Write,Edit,Bash",
+    "--allowedTools",
+    "Read,Write,Edit,Bash(Rscript *)",
+    "--permission-mode",
+    "manual",
+    "--output-format",
+    "stream-json",
+    "--verbose"
+  ]
+}

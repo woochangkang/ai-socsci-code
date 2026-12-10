@@ -1,0 +1,4 @@
+# 교재의 실측 출력은 재현용 고정 표본으로 추적한다.
+!result/output/
+!result/output/gender_counts.csv
+__pycache__/

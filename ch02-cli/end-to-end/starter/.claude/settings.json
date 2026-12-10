@@ -1,0 +1,9 @@
+{
+  "disableAllHooks": true,
+  "autoMemoryEnabled": false,
+  "permissions": {
+    "deny": [
+      "Edit(./data-raw/**)"
+    ]
+  }
+}

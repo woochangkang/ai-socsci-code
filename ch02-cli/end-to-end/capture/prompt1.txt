@@ -1,0 +1,1 @@
+CLAUDE.md와 docs/codebook.md를 읽고 data-raw/practice_survey.csv의 성별 빈도표를 만들 계획을 세워 줘. 아직 파일을 만들거나 수정하지 말고, 실행도 하지 마. 읽을 파일, 만들 파일, 확인할 조건을 한국어 세 문장으로 답해 줘.

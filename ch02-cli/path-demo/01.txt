@@ -1,0 +1,3 @@
+id,gender,age,trust
+1,남성,39,5
+2,남성,75,2

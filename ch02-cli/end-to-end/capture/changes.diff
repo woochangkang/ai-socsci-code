@@ -1,0 +1,73 @@
+diff --git a/PROGRESS.md b/PROGRESS.md
+new file mode 100644
+index 0000000..700d1b6
+--- /dev/null
++++ b/PROGRESS.md
+@@ -0,0 +1,17 @@
++# PROGRESS
++
++## 완료
++- `R/01_gender.R` 작성: `data-raw/practice_survey.csv`의 gender 무가중 빈도표를 R 기본 함수로 집계
++- `Rscript R/01_gender.R` 실행, `output/gender_counts.csv` 저장 (열 `gender,n`, 순서 남성·여성)
++- 실행 결과: 남성 143, 여성 157, 합계 300
++
++## 실행한 검증
++- 코드 내 검사(실패 시 `stop()`으로 중단)
++  - gender 결측(NA·빈 문자열): 0건
++  - 남성·여성 이외의 값: 없음
++  - 빈도 합계(300) = 자료 행 수(300)
++- `git status --short`에서 `data-raw/` 변경 없음 확인 (새 항목은 `R/`, `output/`뿐)
++
++## 다음 할 일
++- 사람의 코드 검토: 아직 하지 않음
++- git commit: 아직 하지 않음 (검토 후 사람이 진행)
+diff --git a/R/01_gender.R b/R/01_gender.R
+new file mode 100644
+index 0000000..c4ee083
+--- /dev/null
++++ b/R/01_gender.R
+@@ -0,0 +1,35 @@
++# 성별 무가중 빈도표: data-raw/practice_survey.csv -> output/gender_counts.csv
++# 원자료는 읽기만 한다. R 기본 함수만 사용한다.
++
++survey <- read.csv("data-raw/practice_survey.csv",
++                   fileEncoding = "UTF-8", stringsAsFactors = FALSE)
++
++allowed <- c("남성", "여성")
++gender <- survey$gender
++
++# 검사 1: 결측(NA 또는 빈 문자열)이 없어야 한다.
++n_missing <- sum(is.na(gender) | trimws(gender) == "")
++if (n_missing > 0) {
++  stop(sprintf("gender 결측 %d건: 중단", n_missing))
++}
++
++# 검사 2: 허용값(남성, 여성) 이외의 값이 없어야 한다.
++bad <- setdiff(unique(gender), allowed)
++if (length(bad) > 0) {
++  stop(sprintf("gender 허용값 외 값: %s", paste(bad, collapse = ", ")))
++}
++
++counts <- table(factor(gender, levels = allowed))
++result <- data.frame(gender = names(counts), n = as.integer(counts))
++
++# 검사 3: 빈도 합계가 자료 행 수와 같아야 한다.
++if (sum(result$n) != nrow(survey)) {
++  stop(sprintf("빈도 합계 %d != 행 수 %d", sum(result$n), nrow(survey)))
++}
++
++write.csv(result, "output/gender_counts.csv",
++          row.names = FALSE, fileEncoding = "UTF-8")
++
++print(result)
++cat(sprintf("행 수 %d, 빈도 합계 %d, 결측 %d건, 허용값 외 값 없음\n",
++            nrow(survey), sum(result$n), n_missing))
+diff --git a/output/gender_counts.csv b/output/gender_counts.csv
+new file mode 100644
+index 0000000..ce4e00a
+--- /dev/null
++++ b/output/gender_counts.csv
+@@ -0,0 +1,3 @@
++"gender","n"
++"남성",143
++"여성",157

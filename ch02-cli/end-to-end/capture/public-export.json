@@ -1,0 +1,15 @@
+{
+  "event_counts": {
+    "turn1.jsonl": 9,
+    "turn2.jsonl": 19
+  },
+  "removed_keys": {
+    "session_id": 29,
+    "uuid": 28,
+    "messaging_socket_path": 2,
+    "request_id": 11,
+    "rate_limit_info": 2
+  },
+  "removed_thinking_blocks": 2,
+  "policy": "Preserve text/tool inputs/tool results; omit session identifiers, transport metadata, rate limit metadata and model thinking."
+}
