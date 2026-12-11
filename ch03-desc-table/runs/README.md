@@ -14,7 +14,7 @@ claude -p "data-raw에 설문 자료 들어왔는데 변수별로 정리 좀 해
 같은 추출을 원출력에 적용하면 일치한다.
 
 ```bash
-Rscript ../scripts/describe.R ../../ch01/practice_survey.csv | grep -E "^\| " | md5
+Rscript ../scripts/describe.R ../../ch01-git/practice_survey.csv | grep -E "^\| " | md5
 # b96ab80f76f763e98cdf5074622a5c04  ← run1.txt · run2.txt 와 같은 값
 ```
 

@@ -12,7 +12,7 @@ description: CSV 한 장을 받아 수치형 변수의 기술통계 표를 만�
 - 계산은 `scripts/describe.R`을 실행한다. 통계를 직접 계산하지 않는다.
 
 ## 절차
-1. `Rscript scripts/describe.R <파일.csv>`를 실행한다. 인자는 파일 경로 하나뿐이다.
+1. 프로젝트 루트에서 `Rscript .claude/skills/desc-table/scripts/describe.R <파일.csv>`를 실행한다. 인자는 파일 경로 하나뿐이다.
 2. 출력을 그대로 싣는다. 행을 지우거나 순서를 바꾸지 않는다.
 3. 제외된 열이 보고되면 그 사실을 한 문장으로 전한다.
 

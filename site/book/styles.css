@@ -2,14 +2,14 @@
    제목 띠와 내용 사이는 Quarto 기본값보다 좁게, 대신 위아래를 대칭으로 두어
    내용이 박스 선에 붙지 않게 한다. */
 /* 설명·파일 내용·실행 결과·연습·지시/응답의 공통 틀. */
-.callout.callout-style-default {
+div.callout.callout-style-default {
   border: 1px solid #8797a9;
   border-left: 4px solid #8797a9;
   border-radius: 3px;
   background: #fff;
   margin: 1rem 0;
 }
-.callout.callout-style-default > .callout-header {
+div.callout.callout-style-default > .callout-header {
   background: #eef0f2;
   color: #20324a;
   font-weight: 600;

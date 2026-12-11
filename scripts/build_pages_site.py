@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import html
+import posixpath
 import re
 import shutil
 from pathlib import Path
@@ -20,6 +21,26 @@ CHAPTERS = [
     ("ch06-rag", "6장 · RAG 추출 연습"),
     ("ch07-annotation", "7장 · annotation 연습"),
 ]
+
+REVIEW_CHAPTERS = [
+    ("03-skill", "3장 · Skill"),
+    ("04-agent", "4장 · Agent"),
+    ("05-harness", "5장 · Harness"),
+    ("06-rag", "6장 · RAG"),
+    ("07-annotation", "7장 · Annotation"),
+    ("08-close", "8장 · 마무리"),
+]
+
+
+def source_links(md: str, folder: str = "") -> str:
+    """README links refer to repository files, not generated lab page paths."""
+    def replace(match: re.Match) -> str:
+        target = match[2]
+        if re.match(r"[a-zA-Z][a-zA-Z0-9+.-]*:", target) or target.startswith("#"):
+            return match[0]
+        path = posixpath.normpath(posixpath.join(folder, target))
+        return f"[{match[1]}](https://github.com/woochangkang/ai-socsci-code/blob/main/{path})"
+    return re.sub(r"\[([^\]]+)\]\(([^)]+)\)", replace, md)
 
 CSS = """
 :root { --ink:#1a1a1a; --muted:#5c5c5c; --bg:#fafafa; --card:#fff; --accent:#9E1B32; --line:#e6e6e6; }
@@ -145,13 +166,15 @@ def page(title: str, body: str, rel_prefix: str = "") -> str:
   <a href="{rel_prefix}about.html">저장소 안내</a>
   <a href="{rel_prefix}book/index.html">제1권 Git</a>
   <a href="{rel_prefix}book-volume2/index.html">제2권 CLI</a>
+  <a href="{rel_prefix}chapter-reviews/index.html">3~8장 검토본</a>
+  <a href="{rel_prefix}book-archive/index.html">이전 전체본</a>
   <a href="https://github.com/woochangkang/ai-socsci-code">GitHub</a>
 </nav>
 <main>
 {body}
 </main>
 <footer>
-  MIT (코드·합성 데이터). 『AI를 활용한 사회과학 연구』 제1·2권을 제공합니다. 원고 저장소는 private입니다.
+  MIT (코드·합성 데이터). 『AI를 활용한 사회과학 연구』 제1·2권과 3~8장 검토본을 제공합니다. 원고 저장소는 private입니다.
 </footer>
 </body>
 </html>
@@ -182,7 +205,7 @@ def main() -> None:
 <article>
   <h1>실습 자료 사이트</h1>
   <p>『AI를 활용한 사회과학 연구』 실습 문서 허브입니다. 소스·데이터는 GitHub에 두고,
-  여기서는 장별 안내와 제1·2권 웹 본문 및 PDF를 제공합니다.</p>
+  여기서는 장별 안내와 제1·2권, 3~8장 검토본의 웹 본문 및 PDF를 제공합니다.</p>
   <p><a href="setup.html">설치 가이드</a> ·
      <a href="https://github.com/woochangkang/ai-socsci-code">저장소</a></p>
   <h2>시리즈 읽기</h2>
@@ -192,6 +215,10 @@ def main() -> None:
     <div class="card"><h2>제2권 · CLI와 컨텍스트 엔지니어링</h2>
       <p><a href="book-volume2/index.html">웹으로 읽기</a> · <a href="book-volume2/ai-socsci-volume2.pdf">PDF 다운로드</a></p></div>
   </div>
+  <h2>3~8장 검토본</h2>
+  <p>2026년 12월 11일 수정·검증한 장별 원고입니다. 후속권 구성과 최종 권번호는 미확정입니다.</p>
+  <p><a href="chapter-reviews/index.html">3~8장 HTML·PDF 목록</a> ·
+     <a href="book-archive/index.html">이전 전체본 보관본</a> (이번 수정 미반영)</p>
   <h2>장별 실습</h2>
   <div class="grid">{''.join(cards)}</div>
 </article>
@@ -200,13 +227,13 @@ def main() -> None:
 
     setup_md = (ROOT / "SETUP.md").read_text(encoding="utf-8")
     (OUT / "setup.html").write_text(
-        page("설치", f'<article class="markdown">{md_to_html(setup_md)}</article>'),
+        page("설치", f'<article class="markdown">{md_to_html(source_links(setup_md))}</article>'),
         encoding="utf-8",
     )
 
     root_md = (ROOT / "README.md").read_text(encoding="utf-8")
     (OUT / "about.html").write_text(
-        page("저장소 안내", f'<article class="markdown">{md_to_html(root_md)}</article>'),
+        page("저장소 안내", f'<article class="markdown">{md_to_html(source_links(root_md))}</article>'),
         encoding="utf-8",
     )
 
@@ -216,7 +243,7 @@ def main() -> None:
         readme = ROOT / folder / "README.md"
         md = readme.read_text(encoding="utf-8") if readme.exists() else f"# {label}\n\nREADME 없음.\n"
         body = (
-            f'<article class="markdown">{md_to_html(md)}'
+            f'<article class="markdown">{md_to_html(source_links(md, folder))}'
             f'<p><a href="https://github.com/woochangkang/ai-socsci-code/tree/main/{folder}">소스 폴더 열기</a></p>'
             f"</article>"
         )
@@ -252,6 +279,23 @@ def main() -> None:
     src_archive = ROOT / "site" / "book-archive"
     if src_archive.exists():
         shutil.copytree(src_archive, OUT / "book-archive")
+
+    reviews = OUT / "chapter-reviews"
+    shutil.copytree(ROOT / "site" / "chapter-reviews", reviews)
+    review_cards = "".join(
+        f'<div class="card"><h2>{label}</h2><p>'
+        f'<a href="{name}/index.html">웹으로 읽기</a> · '
+        f'<a href="{name}/{name}.pdf">PDF 다운로드</a></p></div>'
+        for name, label in REVIEW_CHAPTERS
+    )
+    (reviews / "index.html").write_text(page(
+        "3~8장 검토본",
+        '<h1>3~8장 장별 검토본</h1><p>2026년 12월 11일 수정·검증. '
+        '후속권 구성과 최종 권번호는 미확정이며 각 PDF는 독립된 장별 검토본입니다.</p>'
+        f'<div class="grid">{review_cards}</div>'
+        '<p><a href="../book-archive/index.html">이전 전체본 보관본</a>은 이번 수정 전 자료입니다.</p>',
+        rel_prefix="../",
+    ), encoding="utf-8")
 
     print(f"wrote site to {OUT}")
 

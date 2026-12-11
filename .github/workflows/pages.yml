@@ -29,6 +29,11 @@ jobs:
       - name: Build site
         run: python3 scripts/build_pages_site.py
 
+      - name: Check published links and human decision gate
+        run: |
+          python3 scripts/verify_site.py
+          python3 -m unittest discover -s ch04-writer-critic/scripts -p test_run_loop.py -v
+
       - name: Upload artifact
         uses: actions/upload-pages-artifact@v3
         with:

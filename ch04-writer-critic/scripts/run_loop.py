@@ -7,6 +7,7 @@ and the `anthropic` package.
 from __future__ import annotations
 
 import argparse
+import os
 import re
 from pathlib import Path
 
@@ -35,35 +36,45 @@ def mock_revise(draft: str, accepted: str) -> str:
     return (
         draft.rstrip()
         + "\n\n<!-- 개정 반영(모의) -->\n"
-        + "횡단면 자료의 한계상 본 연구가 식별하는 것은 신뢰와 참여 의향의 "
-        + "연관이며, 인과 방향에 대한 경쟁 가설은 2절에서 검토한다. "
-        + "2026년 한국 사례는 [이 자리를 자신의 이론적 이점으로 채울 것].\n"
+        + "모의 모드는 문장을 개정하지 않고 선택된 반론만 기록한다.\n"
         + f"\n<!-- 수용된 반론 메모 -->\n{accepted}\n"
     )
 
 
-def parse_gate(text: str) -> str:
-    """Return lines marked accepted."""
+def parse_gate(text: str, critique: str | None = None) -> str:
+    """Require one explicit decision per critique; never accept unmarked text."""
     lines = []
+    decisions = []
     for line in text.splitlines():
-        if re.search(r"\[수용\]", line):
+        line = line.strip()
+        if not line or line.startswith("#"):
+            continue
+        match = re.fullmatch(r"(.+?)\s*\[(수용|기각:\s*[^\[\]]+)\]", line)
+        if not match or re.search(r"\[(?:수용|기각)", match.group(1)):
+            raise ValueError("모든 반론 끝에 [수용] 또는 [기각: 사유] 하나를 적으세요.")
+        if match.group(2).startswith("기각:") and not match.group(2)[3:].strip():
+            raise ValueError("기각 사유가 비어 있습니다.")
+        decisions.append(match.group(1).strip())
+        if match.group(2) == "수용":
             lines.append(line)
-    return "\n".join(lines) if lines else text
+    if critique is not None and decisions != [x.strip() for x in critique.splitlines() if x.strip()]:
+        raise ValueError("게이트의 반론 내용·순서·개수가 저장된 반론과 다릅니다.")
+    return "\n".join(lines)
 
 
-def live_call(system: str, user: str) -> str:
+def live_call(system: str, user: str, model: str) -> str:
     try:
         import anthropic
     except ImportError as e:
         raise SystemExit("live mode needs: pip install anthropic") from e
     client = anthropic.Anthropic()
     msg = client.messages.create(
-        model="claude-sonnet-4-20250514",
+        model=model,
         max_tokens=2000,
         system=system,
         messages=[{"role": "user", "content": user}],
     )
-    return msg.content[0].text
+    return "\n".join(block.text for block in msg.content if block.type == "text")
 
 
 def main() -> None:
@@ -71,27 +82,52 @@ def main() -> None:
     ap.add_argument("--draft", type=Path, default=ROOT / "sample" / "intro_v0.md")
     ap.add_argument("--round", type=int, default=1)
     ap.add_argument("--live", action="store_true")
+    ap.add_argument("--model", default=os.environ.get("ANTHROPIC_MODEL"))
+    ap.add_argument("--output-dir", type=Path, default=ROOT / "output")
     ap.add_argument(
         "--gate-file",
         type=Path,
-        help="Human gate file with [수용]/[기각: 사유] marks. If omitted, all critique lines are treated as accepted in mock mode only.",
+        help="Human gate file with one [수용]/[기각: 사유] mark per critique line.",
     )
     args = ap.parse_args()
-    out = ROOT / "output"
+    if args.round not in (1, 2):
+        ap.error("이 실습의 라운드는 1 또는 2입니다.")
+    if args.live and not args.model:
+        ap.error("--live에는 --model 또는 ANTHROPIC_MODEL을 지정하세요.")
+    if args.gate_file and not args.gate_file.is_file():
+        ap.error("지정한 게이트 파일이 없습니다.")
+    out = args.output_dir
+    cpath = out / f"round{args.round}_critique.md"
+    rpath = out / f"round{args.round}_revision.md"
+    if rpath.exists():
+        ap.error("개정본이 이미 있습니다. 기존 기록을 보존하고 새 출력 폴더를 지정하세요.")
     draft = read(args.draft)
     critic_sys = read(ROOT / "prompts" / "critic.md")
     writer_sys = read(ROOT / "prompts" / "writer.md")
 
-    if args.live:
-        critique = live_call(critic_sys, draft)
+    if args.gate_file:
+        if not cpath.is_file():
+            ap.error("먼저 같은 라운드의 반론을 생성하세요.")
+        critique = read(cpath)
+    elif cpath.exists():
+        ap.error("반론 기록이 이미 있습니다. 기존 게이트를 편집해 --gate-file로 이어가세요.")
+    elif args.live:
+        critique = live_call(critic_sys, draft, args.model)
     else:
         critique = mock_critique(draft)
-    cpath = out / f"round{args.round}_critique.md"
-    write(cpath, critique)
-    print(f"wrote {cpath}")
+    if not args.gate_file:
+        write(cpath, critique)
+        print(f"wrote {cpath}")
 
     if args.gate_file and args.gate_file.exists():
-        accepted = parse_gate(read(args.gate_file))
+        try:
+            accepted = parse_gate(read(args.gate_file), critique)
+        except ValueError as exc:
+            ap.error(str(exc))
+        write(out / f"round{args.round}_decisions.md", read(args.gate_file))
+        if not accepted:
+            print("수용 0건: 개정하지 않습니다. 기각 사유를 decisions 파일에 보존했습니다.")
+            return
     else:
         # template gate file for human
         gpath = out / f"round{args.round}_gate.md"
@@ -99,18 +135,13 @@ def main() -> None:
         write(gpath, gate_tmpl)
         print(f"wrote gate template {gpath}")
         print("Edit the gate file, then rerun with --gate-file and same --round to revise.")
-        if not args.live:
-            # still produce a demo revision for mock walkthrough
-            accepted = critique
-        else:
-            return
+        return
 
     if args.live:
         user = f"원고:\n{draft}\n\n수용된 반론:\n{accepted}"
-        revised = live_call(writer_sys, user)
+        revised = live_call(writer_sys, user, args.model)
     else:
         revised = mock_revise(draft, accepted)
-    rpath = out / f"round{args.round}_revision.md"
     write(rpath, revised)
     print(f"wrote {rpath}")
 
