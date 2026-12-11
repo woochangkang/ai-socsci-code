@@ -472,7 +472,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <p>만드는 길은 둘이다. 하나는 파일 두 개를 <strong>직접 쓰는 것</strong>이고(3.3.1), 다른 하나는 <strong>에이전트에게 만들어 달라고 시키는 것</strong> — 요즘 흔히 ’바이브 코딩’이라 부르는 방식이다(3.3.2). 이 절은 같은 과제를 두 길로 다 만들어 보고 나란히 놓는다. 미리 말해 두면, 속도로 보나 초안의 완성도로 보나 두 번째 길이 나을 때가 많다. 그런데도 손으로 만드는 길을 먼저 걷는 이유는 하나다. 어느 길로 가든 <strong>만들어진 것이 어떻게 구현되어 있는지 확인하는 일은 사람 몫으로 남는데</strong>, 그 확인은 구조를 한 번이라도 직접 지어 본 사람이라야 할 수 있기 때문이다.</p>
 <section id="길-하나-손으로-만든다" class="level3">
 <h3 class="anchored" data-anchor-id="길-하나-손으로-만든다">3.3.1 길 하나: 손으로 만든다</h3>
-<p><strong>실습 준비.</strong> Git과 R의 <code>Rscript</code>, 텍스트 편집기가 필요하다. 명령은 macOS·Linux 또는 Windows의 Git Bash 기준이다. 계산과 저장된 표 비교는 AI 계정 없이 할 수 있다. 4단계의 자동 발동 시험과 3.3.2는 Claude Code 설치·로그인과 사용 비용 확인이 필요하다.</p>
+<p><strong>실습 준비.</strong> Git과 R의 <code>Rscript</code>, 텍스트 편집기가 필요하다. 아래 명령은 macOS에서 검증했다. 다른 운영체제는 실습 저장소의 <code>SETUP.md</code>를 먼저 확인하자. 계산과 저장된 표 비교는 AI 계정 없이 할 수 있다. 4단계의 자동 발동 시험과 3.3.2는 Claude Code 설치·로그인과 사용 비용 확인이 필요하다. PDF의 긴 파일 내용에는 조판용 줄 접기 표시가 들어갈 수 있으므로, 파일을 만들 때는 웹 본문의 복사 버튼이나 공개 저장소 원본을 사용한다. 출력 상자의 내용을 명령으로 입력하지 않는다.</p>
 <p>작업용 상위 폴더에서 실습 저장소를 받고 별도 폴더를 만든다. 이미 받은 저장소가 있으면 clone은 생략한다. 기존 작업 폴더와 겹치지 않는 이름을 쓰자.</p>
 <div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb4"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a><span class="fu">git</span> clone https://github.com/woochangkang/ai-socsci-code.git</span>
 <span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a><span class="fu">mkdir</span> <span class="at">-p</span> skill-practice/data-raw</span>
@@ -642,13 +642,19 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 </section>
 <section id="단계-안정성-평가" class="level4">
 <h4 class="anchored" data-anchor-id="단계-안정성-평가">5단계: 안정성 평가</h4>
-<p>마지막 단계는 반복이다. <strong>같은 요청을 세 번 넣어 표를 비교했다.</strong> 각 회차의 전체 응답을 <code>response1.txt</code>·<code>response2.txt</code>로 보존하고, 표 행만 다음과 같이 뽑아 비교한다.</p>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb12"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb12-1"><a href="#cb12-1" aria-hidden="true" tabindex="-1"></a><span class="fu">grep</span> <span class="at">-E</span> <span class="st">"^\| "</span> response1.txt <span class="op">&gt;</span> run1.txt</span>
-<span id="cb12-2"><a href="#cb12-2" aria-hidden="true" tabindex="-1"></a><span class="fu">grep</span> <span class="at">-E</span> <span class="st">"^\| "</span> response2.txt <span class="op">&gt;</span> run2.txt</span></code></pre></div><button title="클립보드 복사" class="code-copy-button"><i class="bi"></i></button></div>
-<p>이 명령은 <code>|</code>로 시작하는 줄만 남겨 구분선과 해설을 제외한다. 따라서 아래 체크섬은 스크립트 전체 출력의 체크섬이 아니다. 계정 없이 확인하려면 실습 저장소의 <code>ch03-desc-table/runs/</code>에 보존된 파일과 README를 사용한다.</p>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb13"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb13-1"><a href="#cb13-1" aria-hidden="true" tabindex="-1"></a><span class="fu">diff</span> run1.txt run2.txt</span></code></pre></div><button title="클립보드 복사" class="code-copy-button"><i class="bi"></i></button></div>
+<p>마지막 단계는 반복이다. <strong>같은 요청을 세 번 넣어 표를 비교했다.</strong> 여기서는 새 모델 실행과 저장된 결과의 재현을 구별한다. AI 계정 없이 따라가는 독자는 <code>skill-practice</code>에서 아래처럼 보존된 표 폴더로 이동한다.</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb12"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb12-1"><a href="#cb12-1" aria-hidden="true" tabindex="-1"></a><span class="bu">cd</span> ../ai-socsci-code/ch03-desc-table/runs</span>
+<span id="cb12-2"><a href="#cb12-2" aria-hidden="true" tabindex="-1"></a><span class="fu">diff</span> run1.txt run2.txt</span>
+<span id="cb12-3"><a href="#cb12-3" aria-hidden="true" tabindex="-1"></a><span class="ex">md5</span> run1.txt run2.txt</span>
+<span id="cb12-4"><a href="#cb12-4" aria-hidden="true" tabindex="-1"></a><span class="bu">cd</span> ../..</span></code></pre></div><button title="클립보드 복사" class="code-copy-button"><i class="bi"></i></button></div>
+<p><code>diff</code>가 출력 없이 끝나고 두 MD5가 아래의 <code>b96ab...</code> 값과 같으면 <strong>저장된 표 비교</strong>에 성공한 것이다. 마지막 명령은 실습 저장소 루트로 돌아오므로 다음 장을 이어갈 수 있다. 이 경로는 새 에이전트 호출이나 자동 발동을 검증하지 않는다. <code>md5</code>는 macOS 명령이며 다른 운영체제의 대안은 <code>runs/README.md</code>를 따른다.</p>
+<p>직접 세 회차를 실행하는 독자는 <code>skill-practice</code>에서 Claude Code를 시작하고 같은 요청을 반복한다. 각 회차의 전체 응답을 편집기로 <code>response1.txt</code>·<code>response2.txt</code>에 저장한 뒤 아래 명령을 실행한다. 파일이 없으면 아직 이 단계의 준비가 끝나지 않은 것이며, 빈 파일을 만들어 비교를 통과시키지 않는다.</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb13"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb13-1"><a href="#cb13-1" aria-hidden="true" tabindex="-1"></a><span class="fu">grep</span> <span class="at">-E</span> <span class="st">"^\| "</span> response1.txt <span class="op">&gt;</span> run1.txt</span>
+<span id="cb13-2"><a href="#cb13-2" aria-hidden="true" tabindex="-1"></a><span class="fu">grep</span> <span class="at">-E</span> <span class="st">"^\| "</span> response2.txt <span class="op">&gt;</span> run2.txt</span></code></pre></div><button title="클립보드 복사" class="code-copy-button"><i class="bi"></i></button></div>
+<p>이 명령은 <code>|</code>로 시작하는 줄만 남겨 구분선과 해설을 제외한다. 따라서 아래 체크섬은 스크립트 전체 출력의 체크섬이 아니다. 새 응답의 표 형식이 달라지면 행별 수치도 직접 확인한다. 해시가 다르다는 사실만으로 계산 오류라고 판단하지 않는다.</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb14"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb14-1"><a href="#cb14-1" aria-hidden="true" tabindex="-1"></a><span class="fu">diff</span> run1.txt run2.txt</span></code></pre></div><button title="클립보드 복사" class="code-copy-button"><i class="bi"></i></button></div>
 <p><code>diff</code>는 두 파일이 같으면 아무것도 출력하지 않는다. 실제로 아무것도 나오지 않았다 — 1.2.2의 <code>git add</code>와 같은 침묵이고, 여기서는 그 침묵이 곧 답이다. 눈에 보이는 증거를 원하면 체크섬을 찍어 본다.</p>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb14"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb14-1"><a href="#cb14-1" aria-hidden="true" tabindex="-1"></a><span class="ex">md5</span> run1.txt run2.txt</span></code></pre></div><button title="클립보드 복사" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb15"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb15-1"><a href="#cb15-1" aria-hidden="true" tabindex="-1"></a><span class="ex">md5</span> run1.txt run2.txt</span></code></pre></div><button title="클립보드 복사" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="callout callout-style-default callout-tip no-icon callout-titled" title="실행 결과">
 <div class="callout-header d-flex align-content-center">
 <div class="callout-icon-container">
@@ -738,33 +744,33 @@ MD5 (run2.txt) = b96ab80f76f763e98cdf5074622a5c04</code></pre>
 </div>
 </div>
 <div class="callout-body-container callout-body">
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb18"><pre class="sourceCode markdown code-with-copy"><code class="sourceCode markdown"><span id="cb18-1"><a href="#cb18-1" aria-hidden="true" tabindex="-1"></a><span class="co">---</span></span>
-<span id="cb18-2"><a href="#cb18-2" aria-hidden="true" tabindex="-1"></a><span class="an">name:</span><span class="co"> csv-descriptives</span></span>
-<span id="cb18-3"><a href="#cb18-3" aria-hidden="true" tabindex="-1"></a><span class="an">description:</span><span class="co"> CSV 파일의 변수별 기술통계표(n, 평균, 표준편차, 최소, 최대)를</span></span>
-<span id="cb18-4"><a href="#cb18-4" aria-hidden="true" tabindex="-1"></a><span class="co">  생성한다. 계산은 반드시 본 스킬의 고정 R 스크립트(scripts/descriptives.R)로</span></span>
-<span id="cb18-5"><a href="#cb18-5" aria-hidden="true" tabindex="-1"></a><span class="co">  실행하며 수기 계산·즉석 코드 작성을 금지. 활성화 조건="기술통계 표 만들어줘",</span></span>
-<span id="cb18-6"><a href="#cb18-6" aria-hidden="true" tabindex="-1"></a><span class="co">  "이 CSV 요약해줘", "변수별 평균·표준편차", "descriptive statistics",</span></span>
-<span id="cb18-7"><a href="#cb18-7" aria-hidden="true" tabindex="-1"></a><span class="co">  "summary stats", "/csv-descriptives"</span></span>
-<span id="cb18-8"><a href="#cb18-8" aria-hidden="true" tabindex="-1"></a><span class="co">---</span></span>
-<span id="cb18-9"><a href="#cb18-9" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb18-10"><a href="#cb18-10" aria-hidden="true" tabindex="-1"></a><span class="fu"># CSV Descriptives — 변수별 기술통계표</span></span>
-<span id="cb18-11"><a href="#cb18-11" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb18-12"><a href="#cb18-12" aria-hidden="true" tabindex="-1"></a>본 skill은 CSV 파일을 입력받아 수치형 변수별 n, mean, sd, min, max 기술통계표를</span>
-<span id="cb18-13"><a href="#cb18-13" aria-hidden="true" tabindex="-1"></a>생성한다. 계산 로직은 scripts/descriptives.R에 고정되어 있으며, **어떤 경우에도</span>
-<span id="cb18-14"><a href="#cb18-14" aria-hidden="true" tabindex="-1"></a>즉석에서 통계를 계산하거나 새 코드를 작성하지 않는다.**</span>
-<span id="cb18-15"><a href="#cb18-15" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb18-16"><a href="#cb18-16" aria-hidden="true" tabindex="-1"></a><span class="fu">## 활성화 조건 (When to use)</span></span>
-<span id="cb18-17"><a href="#cb18-17" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>✅ 사용자가 CSV를 주며 기술통계·요약통계·변수별 평균 등을 요청할 때</span>
-<span id="cb18-18"><a href="#cb18-18" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>❌ 빈도표·분포·신뢰도 등 본격 초벌분석 (범위 아님)</span>
-<span id="cb18-19"><a href="#cb18-19" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>❌ 회귀·검정 등 추론 통계 요청 (범위 아님)</span>
-<span id="cb18-20"><a href="#cb18-20" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb18-21"><a href="#cb18-21" aria-hidden="true" tabindex="-1"></a>…(실행 절차·옵션 표 중략)…</span>
-<span id="cb18-22"><a href="#cb18-22" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb18-23"><a href="#cb18-23" aria-hidden="true" tabindex="-1"></a><span class="fu">## 알려진 한계·flag</span></span>
-<span id="cb18-24"><a href="#cb18-24" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>수치형 변수만 집계한다. 숫자가 문자로 읽히면(예: "1,234" 천단위 콤마) 제외</span>
-<span id="cb18-25"><a href="#cb18-25" aria-hidden="true" tabindex="-1"></a>  목록에 뜨므로, 그 경우 원인을 사용자에게 보고할 것 (스크립트를 고치지 말 것)</span>
-<span id="cb18-26"><a href="#cb18-26" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>id류 식별자 열도 수치형이면 표에 포함된다 — 필요 시 사용자가 해석에서 제외</span>
-<span id="cb18-27"><a href="#cb18-27" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>스크립트 수정은 사용자 승인 없이는 금지</span></code></pre></div><button title="클립보드 복사" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb19"><pre class="sourceCode markdown code-with-copy"><code class="sourceCode markdown"><span id="cb19-1"><a href="#cb19-1" aria-hidden="true" tabindex="-1"></a><span class="co">---</span></span>
+<span id="cb19-2"><a href="#cb19-2" aria-hidden="true" tabindex="-1"></a><span class="an">name:</span><span class="co"> csv-descriptives</span></span>
+<span id="cb19-3"><a href="#cb19-3" aria-hidden="true" tabindex="-1"></a><span class="an">description:</span><span class="co"> CSV 파일의 변수별 기술통계표(n, 평균, 표준편차, 최소, 최대)를</span></span>
+<span id="cb19-4"><a href="#cb19-4" aria-hidden="true" tabindex="-1"></a><span class="co">  생성한다. 계산은 반드시 본 스킬의 고정 R 스크립트(scripts/descriptives.R)로</span></span>
+<span id="cb19-5"><a href="#cb19-5" aria-hidden="true" tabindex="-1"></a><span class="co">  실행하며 수기 계산·즉석 코드 작성을 금지. 활성화 조건="기술통계 표 만들어줘",</span></span>
+<span id="cb19-6"><a href="#cb19-6" aria-hidden="true" tabindex="-1"></a><span class="co">  "이 CSV 요약해줘", "변수별 평균·표준편차", "descriptive statistics",</span></span>
+<span id="cb19-7"><a href="#cb19-7" aria-hidden="true" tabindex="-1"></a><span class="co">  "summary stats", "/csv-descriptives"</span></span>
+<span id="cb19-8"><a href="#cb19-8" aria-hidden="true" tabindex="-1"></a><span class="co">---</span></span>
+<span id="cb19-9"><a href="#cb19-9" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb19-10"><a href="#cb19-10" aria-hidden="true" tabindex="-1"></a><span class="fu"># CSV Descriptives — 변수별 기술통계표</span></span>
+<span id="cb19-11"><a href="#cb19-11" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb19-12"><a href="#cb19-12" aria-hidden="true" tabindex="-1"></a>본 skill은 CSV 파일을 입력받아 수치형 변수별 n, mean, sd, min, max 기술통계표를</span>
+<span id="cb19-13"><a href="#cb19-13" aria-hidden="true" tabindex="-1"></a>생성한다. 계산 로직은 scripts/descriptives.R에 고정되어 있으며, **어떤 경우에도</span>
+<span id="cb19-14"><a href="#cb19-14" aria-hidden="true" tabindex="-1"></a>즉석에서 통계를 계산하거나 새 코드를 작성하지 않는다.**</span>
+<span id="cb19-15"><a href="#cb19-15" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb19-16"><a href="#cb19-16" aria-hidden="true" tabindex="-1"></a><span class="fu">## 활성화 조건 (When to use)</span></span>
+<span id="cb19-17"><a href="#cb19-17" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>✅ 사용자가 CSV를 주며 기술통계·요약통계·변수별 평균 등을 요청할 때</span>
+<span id="cb19-18"><a href="#cb19-18" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>❌ 빈도표·분포·신뢰도 등 본격 초벌분석 (범위 아님)</span>
+<span id="cb19-19"><a href="#cb19-19" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>❌ 회귀·검정 등 추론 통계 요청 (범위 아님)</span>
+<span id="cb19-20"><a href="#cb19-20" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb19-21"><a href="#cb19-21" aria-hidden="true" tabindex="-1"></a>…(실행 절차·옵션 표 중략)…</span>
+<span id="cb19-22"><a href="#cb19-22" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb19-23"><a href="#cb19-23" aria-hidden="true" tabindex="-1"></a><span class="fu">## 알려진 한계·flag</span></span>
+<span id="cb19-24"><a href="#cb19-24" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>수치형 변수만 집계한다. 숫자가 문자로 읽히면(예: "1,234" 천단위 콤마) 제외</span>
+<span id="cb19-25"><a href="#cb19-25" aria-hidden="true" tabindex="-1"></a>  목록에 뜨므로, 그 경우 원인을 사용자에게 보고할 것 (스크립트를 고치지 말 것)</span>
+<span id="cb19-26"><a href="#cb19-26" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>id류 식별자 열도 수치형이면 표에 포함된다 — 필요 시 사용자가 해석에서 제외</span>
+<span id="cb19-27"><a href="#cb19-27" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>스크립트 수정은 사용자 승인 없이는 금지</span></code></pre></div><button title="클립보드 복사" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
 </div>
 <p>낯익은 구조다. description에 실사용 문구가 들어 있고(3.4에서 다룰 처방을 에이전트가 이미 쓰고 있다), “계산을 고정한다”는 원칙이 있고, 체크와 엑스 표시로 경계를 긋고, 끝에 <strong>함정 목록에 해당하는 “알려진 한계” 절</strong>이 있다 — <code>id</code> 열 항목까지, 3.3.1에서 우리가 손으로 적은 것과 같은 종류다. 좋은 스킬의 골격은 누가 쓰든 비슷한 곳으로 수렴한다는 뜻이기도 하고, 에이전트가 그 골격을 이미 알고 있다는 뜻이기도 하다.</p>
@@ -779,48 +785,48 @@ MD5 (run2.txt) = b96ab80f76f763e98cdf5074622a5c04</code></pre>
 </div>
 </div>
 <div class="callout-body-container callout-body">
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb19"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb19-1"><a href="#cb19-1" aria-hidden="true" tabindex="-1"></a><span class="co">#!/usr/bin/env Rscript</span></span>
-<span id="cb19-2"><a href="#cb19-2" aria-hidden="true" tabindex="-1"></a><span class="co"># csv-descriptives 고정 계산 스크립트</span></span>
-<span id="cb19-3"><a href="#cb19-3" aria-hidden="true" tabindex="-1"></a><span class="co"># CSV의 수치형 변수별 n, 평균, 표준편차, 최소, 최대를 계산해</span></span>
-<span id="cb19-4"><a href="#cb19-4" aria-hidden="true" tabindex="-1"></a><span class="co"># 마크다운 표를 stdout으로 출력한다. --out 지정 시 CSV로도 저장.</span></span>
-<span id="cb19-5"><a href="#cb19-5" aria-hidden="true" tabindex="-1"></a><span class="co">#</span></span>
-<span id="cb19-6"><a href="#cb19-6" aria-hidden="true" tabindex="-1"></a><span class="co"># 사용법:</span></span>
-<span id="cb19-7"><a href="#cb19-7" aria-hidden="true" tabindex="-1"></a><span class="co">#   Rscript descriptives.R &lt;input.csv&gt; [--out=&lt;output.csv&gt;] [--digits=2]</span></span>
-<span id="cb19-8"><a href="#cb19-8" aria-hidden="true" tabindex="-1"></a><span class="co">#                          [--encoding=UTF-8]</span></span>
-<span id="cb19-9"><a href="#cb19-9" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb19-10"><a href="#cb19-10" aria-hidden="true" tabindex="-1"></a>args <span class="ot">&lt;-</span> <span class="fu">commandArgs</span>(<span class="at">trailingOnly =</span> <span class="cn">TRUE</span>)</span>
-<span id="cb19-11"><a href="#cb19-11" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb19-12"><a href="#cb19-12" aria-hidden="true" tabindex="-1"></a><span class="cf">if</span> (<span class="fu">length</span>(args) <span class="sc">&lt;</span> <span class="dv">1</span>) {</span>
-<span id="cb19-13"><a href="#cb19-13" aria-hidden="true" tabindex="-1"></a>  <span class="fu">stop</span>(<span class="st">"사용법: Rscript descriptives.R &lt;input.csv&gt; [--out=...] [--digits=2]"</span>,</span>
-<span id="cb19-14"><a href="#cb19-14" aria-hidden="true" tabindex="-1"></a>       <span class="at">call. =</span> <span class="cn">FALSE</span>)</span>
-<span id="cb19-15"><a href="#cb19-15" aria-hidden="true" tabindex="-1"></a>}</span>
-<span id="cb19-16"><a href="#cb19-16" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb19-17"><a href="#cb19-17" aria-hidden="true" tabindex="-1"></a>input    <span class="ot">&lt;-</span> args[<span class="dv">1</span>]</span>
-<span id="cb19-18"><a href="#cb19-18" aria-hidden="true" tabindex="-1"></a>opts     <span class="ot">&lt;-</span> args[<span class="sc">-</span><span class="dv">1</span>]</span>
-<span id="cb19-19"><a href="#cb19-19" aria-hidden="true" tabindex="-1"></a>get_opt  <span class="ot">&lt;-</span> <span class="cf">function</span>(key, default) {</span>
-<span id="cb19-20"><a href="#cb19-20" aria-hidden="true" tabindex="-1"></a>  hit <span class="ot">&lt;-</span> <span class="fu">grep</span>(<span class="fu">paste0</span>(<span class="st">"^--"</span>, key, <span class="st">"="</span>), opts, <span class="at">value =</span> <span class="cn">TRUE</span>)</span>
-<span id="cb19-21"><a href="#cb19-21" aria-hidden="true" tabindex="-1"></a>  <span class="cf">if</span> (<span class="fu">length</span>(hit) <span class="sc">==</span> <span class="dv">0</span>) default <span class="cf">else</span> <span class="fu">sub</span>(<span class="fu">paste0</span>(<span class="st">"^--"</span>, key, <span class="st">"="</span>), <span class="st">""</span>, hit[<span class="dv">1</span>])</span>
-<span id="cb19-22"><a href="#cb19-22" aria-hidden="true" tabindex="-1"></a>}</span>
-<span id="cb19-23"><a href="#cb19-23" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb19-24"><a href="#cb19-24" aria-hidden="true" tabindex="-1"></a>out_path <span class="ot">&lt;-</span> <span class="fu">get_opt</span>(<span class="st">"out"</span>, <span class="cn">NA_character_</span>)</span>
-<span id="cb19-25"><a href="#cb19-25" aria-hidden="true" tabindex="-1"></a>digits   <span class="ot">&lt;-</span> <span class="fu">as.integer</span>(<span class="fu">get_opt</span>(<span class="st">"digits"</span>, <span class="st">"2"</span>))</span>
-<span id="cb19-26"><a href="#cb19-26" aria-hidden="true" tabindex="-1"></a>encoding <span class="ot">&lt;-</span> <span class="fu">get_opt</span>(<span class="st">"encoding"</span>, <span class="st">"UTF-8"</span>)</span>
-<span id="cb19-27"><a href="#cb19-27" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb19-28"><a href="#cb19-28" aria-hidden="true" tabindex="-1"></a><span class="cf">if</span> (<span class="sc">!</span><span class="fu">file.exists</span>(input)) {</span>
-<span id="cb19-29"><a href="#cb19-29" aria-hidden="true" tabindex="-1"></a>  <span class="fu">stop</span>(<span class="st">"입력 파일을 찾을 수 없음: "</span>, input, <span class="at">call. =</span> <span class="cn">FALSE</span>)</span>
-<span id="cb19-30"><a href="#cb19-30" aria-hidden="true" tabindex="-1"></a>}</span>
-<span id="cb19-31"><a href="#cb19-31" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb19-32"><a href="#cb19-32" aria-hidden="true" tabindex="-1"></a>df <span class="ot">&lt;-</span> <span class="fu">read.csv</span>(input, <span class="at">fileEncoding =</span> encoding, <span class="at">check.names =</span> <span class="cn">FALSE</span>,</span>
-<span id="cb19-33"><a href="#cb19-33" aria-hidden="true" tabindex="-1"></a>               <span class="at">stringsAsFactors =</span> <span class="cn">FALSE</span>)</span>
-<span id="cb19-34"><a href="#cb19-34" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb19-35"><a href="#cb19-35" aria-hidden="true" tabindex="-1"></a>is_num  <span class="ot">&lt;-</span> <span class="fu">vapply</span>(df, is.numeric, <span class="fu">logical</span>(<span class="dv">1</span>))</span>
-<span id="cb19-36"><a href="#cb19-36" aria-hidden="true" tabindex="-1"></a>num_df  <span class="ot">&lt;-</span> df[is_num]</span>
-<span id="cb19-37"><a href="#cb19-37" aria-hidden="true" tabindex="-1"></a>skipped <span class="ot">&lt;-</span> <span class="fu">names</span>(df)[<span class="sc">!</span>is_num]</span>
-<span id="cb19-38"><a href="#cb19-38" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb19-39"><a href="#cb19-39" aria-hidden="true" tabindex="-1"></a><span class="cf">if</span> (<span class="fu">ncol</span>(num_df) <span class="sc">==</span> <span class="dv">0</span>) {</span>
-<span id="cb19-40"><a href="#cb19-40" aria-hidden="true" tabindex="-1"></a>  <span class="fu">stop</span>(<span class="st">"수치형 변수가 없음. 인코딩 문제라면 --encoding=CP949 를 시도할 것."</span>,</span>
-<span id="cb19-41"><a href="#cb19-41" aria-hidden="true" tabindex="-1"></a>       <span class="at">call. =</span> <span class="cn">FALSE</span>)</span>
-<span id="cb19-42"><a href="#cb19-42" aria-hidden="true" tabindex="-1"></a>}</span></code></pre></div><button title="클립보드 복사" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb20"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb20-1"><a href="#cb20-1" aria-hidden="true" tabindex="-1"></a><span class="co">#!/usr/bin/env Rscript</span></span>
+<span id="cb20-2"><a href="#cb20-2" aria-hidden="true" tabindex="-1"></a><span class="co"># csv-descriptives 고정 계산 스크립트</span></span>
+<span id="cb20-3"><a href="#cb20-3" aria-hidden="true" tabindex="-1"></a><span class="co"># CSV의 수치형 변수별 n, 평균, 표준편차, 최소, 최대를 계산해</span></span>
+<span id="cb20-4"><a href="#cb20-4" aria-hidden="true" tabindex="-1"></a><span class="co"># 마크다운 표를 stdout으로 출력한다. --out 지정 시 CSV로도 저장.</span></span>
+<span id="cb20-5"><a href="#cb20-5" aria-hidden="true" tabindex="-1"></a><span class="co">#</span></span>
+<span id="cb20-6"><a href="#cb20-6" aria-hidden="true" tabindex="-1"></a><span class="co"># 사용법:</span></span>
+<span id="cb20-7"><a href="#cb20-7" aria-hidden="true" tabindex="-1"></a><span class="co">#   Rscript descriptives.R &lt;input.csv&gt; [--out=&lt;output.csv&gt;] [--digits=2]</span></span>
+<span id="cb20-8"><a href="#cb20-8" aria-hidden="true" tabindex="-1"></a><span class="co">#                          [--encoding=UTF-8]</span></span>
+<span id="cb20-9"><a href="#cb20-9" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb20-10"><a href="#cb20-10" aria-hidden="true" tabindex="-1"></a>args <span class="ot">&lt;-</span> <span class="fu">commandArgs</span>(<span class="at">trailingOnly =</span> <span class="cn">TRUE</span>)</span>
+<span id="cb20-11"><a href="#cb20-11" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb20-12"><a href="#cb20-12" aria-hidden="true" tabindex="-1"></a><span class="cf">if</span> (<span class="fu">length</span>(args) <span class="sc">&lt;</span> <span class="dv">1</span>) {</span>
+<span id="cb20-13"><a href="#cb20-13" aria-hidden="true" tabindex="-1"></a>  <span class="fu">stop</span>(<span class="st">"사용법: Rscript descriptives.R &lt;input.csv&gt; [--out=...] [--digits=2]"</span>,</span>
+<span id="cb20-14"><a href="#cb20-14" aria-hidden="true" tabindex="-1"></a>       <span class="at">call. =</span> <span class="cn">FALSE</span>)</span>
+<span id="cb20-15"><a href="#cb20-15" aria-hidden="true" tabindex="-1"></a>}</span>
+<span id="cb20-16"><a href="#cb20-16" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb20-17"><a href="#cb20-17" aria-hidden="true" tabindex="-1"></a>input    <span class="ot">&lt;-</span> args[<span class="dv">1</span>]</span>
+<span id="cb20-18"><a href="#cb20-18" aria-hidden="true" tabindex="-1"></a>opts     <span class="ot">&lt;-</span> args[<span class="sc">-</span><span class="dv">1</span>]</span>
+<span id="cb20-19"><a href="#cb20-19" aria-hidden="true" tabindex="-1"></a>get_opt  <span class="ot">&lt;-</span> <span class="cf">function</span>(key, default) {</span>
+<span id="cb20-20"><a href="#cb20-20" aria-hidden="true" tabindex="-1"></a>  hit <span class="ot">&lt;-</span> <span class="fu">grep</span>(<span class="fu">paste0</span>(<span class="st">"^--"</span>, key, <span class="st">"="</span>), opts, <span class="at">value =</span> <span class="cn">TRUE</span>)</span>
+<span id="cb20-21"><a href="#cb20-21" aria-hidden="true" tabindex="-1"></a>  <span class="cf">if</span> (<span class="fu">length</span>(hit) <span class="sc">==</span> <span class="dv">0</span>) default <span class="cf">else</span> <span class="fu">sub</span>(<span class="fu">paste0</span>(<span class="st">"^--"</span>, key, <span class="st">"="</span>), <span class="st">""</span>, hit[<span class="dv">1</span>])</span>
+<span id="cb20-22"><a href="#cb20-22" aria-hidden="true" tabindex="-1"></a>}</span>
+<span id="cb20-23"><a href="#cb20-23" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb20-24"><a href="#cb20-24" aria-hidden="true" tabindex="-1"></a>out_path <span class="ot">&lt;-</span> <span class="fu">get_opt</span>(<span class="st">"out"</span>, <span class="cn">NA_character_</span>)</span>
+<span id="cb20-25"><a href="#cb20-25" aria-hidden="true" tabindex="-1"></a>digits   <span class="ot">&lt;-</span> <span class="fu">as.integer</span>(<span class="fu">get_opt</span>(<span class="st">"digits"</span>, <span class="st">"2"</span>))</span>
+<span id="cb20-26"><a href="#cb20-26" aria-hidden="true" tabindex="-1"></a>encoding <span class="ot">&lt;-</span> <span class="fu">get_opt</span>(<span class="st">"encoding"</span>, <span class="st">"UTF-8"</span>)</span>
+<span id="cb20-27"><a href="#cb20-27" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb20-28"><a href="#cb20-28" aria-hidden="true" tabindex="-1"></a><span class="cf">if</span> (<span class="sc">!</span><span class="fu">file.exists</span>(input)) {</span>
+<span id="cb20-29"><a href="#cb20-29" aria-hidden="true" tabindex="-1"></a>  <span class="fu">stop</span>(<span class="st">"입력 파일을 찾을 수 없음: "</span>, input, <span class="at">call. =</span> <span class="cn">FALSE</span>)</span>
+<span id="cb20-30"><a href="#cb20-30" aria-hidden="true" tabindex="-1"></a>}</span>
+<span id="cb20-31"><a href="#cb20-31" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb20-32"><a href="#cb20-32" aria-hidden="true" tabindex="-1"></a>df <span class="ot">&lt;-</span> <span class="fu">read.csv</span>(input, <span class="at">fileEncoding =</span> encoding, <span class="at">check.names =</span> <span class="cn">FALSE</span>,</span>
+<span id="cb20-33"><a href="#cb20-33" aria-hidden="true" tabindex="-1"></a>               <span class="at">stringsAsFactors =</span> <span class="cn">FALSE</span>)</span>
+<span id="cb20-34"><a href="#cb20-34" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb20-35"><a href="#cb20-35" aria-hidden="true" tabindex="-1"></a>is_num  <span class="ot">&lt;-</span> <span class="fu">vapply</span>(df, is.numeric, <span class="fu">logical</span>(<span class="dv">1</span>))</span>
+<span id="cb20-36"><a href="#cb20-36" aria-hidden="true" tabindex="-1"></a>num_df  <span class="ot">&lt;-</span> df[is_num]</span>
+<span id="cb20-37"><a href="#cb20-37" aria-hidden="true" tabindex="-1"></a>skipped <span class="ot">&lt;-</span> <span class="fu">names</span>(df)[<span class="sc">!</span>is_num]</span>
+<span id="cb20-38"><a href="#cb20-38" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb20-39"><a href="#cb20-39" aria-hidden="true" tabindex="-1"></a><span class="cf">if</span> (<span class="fu">ncol</span>(num_df) <span class="sc">==</span> <span class="dv">0</span>) {</span>
+<span id="cb20-40"><a href="#cb20-40" aria-hidden="true" tabindex="-1"></a>  <span class="fu">stop</span>(<span class="st">"수치형 변수가 없음. 인코딩 문제라면 --encoding=CP949 를 시도할 것."</span>,</span>
+<span id="cb20-41"><a href="#cb20-41" aria-hidden="true" tabindex="-1"></a>       <span class="at">call. =</span> <span class="cn">FALSE</span>)</span>
+<span id="cb20-42"><a href="#cb20-42" aria-hidden="true" tabindex="-1"></a>}</span></code></pre></div><button title="클립보드 복사" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
 </div>
 <div class="callout callout-style-default callout-note no-icon callout-titled" title="R 스크립트 — descriptives.R (2/2, 계산·출력)">
@@ -833,44 +839,44 @@ MD5 (run2.txt) = b96ab80f76f763e98cdf5074622a5c04</code></pre>
 </div>
 </div>
 <div class="callout-body-container callout-body">
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb20"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb20-1"><a href="#cb20-1" aria-hidden="true" tabindex="-1"></a>stat_row <span class="ot">&lt;-</span> <span class="cf">function</span>(x, name) {</span>
-<span id="cb20-2"><a href="#cb20-2" aria-hidden="true" tabindex="-1"></a>  x_ok <span class="ot">&lt;-</span> x[<span class="sc">!</span><span class="fu">is.na</span>(x)]</span>
-<span id="cb20-3"><a href="#cb20-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">data.frame</span>(</span>
-<span id="cb20-4"><a href="#cb20-4" aria-hidden="true" tabindex="-1"></a>    <span class="at">variable =</span> name,</span>
-<span id="cb20-5"><a href="#cb20-5" aria-hidden="true" tabindex="-1"></a>    <span class="at">n        =</span> <span class="fu">length</span>(x_ok),</span>
-<span id="cb20-6"><a href="#cb20-6" aria-hidden="true" tabindex="-1"></a>    <span class="at">mean     =</span> <span class="fu">mean</span>(x_ok),</span>
-<span id="cb20-7"><a href="#cb20-7" aria-hidden="true" tabindex="-1"></a>    <span class="at">sd       =</span> <span class="fu">sd</span>(x_ok),</span>
-<span id="cb20-8"><a href="#cb20-8" aria-hidden="true" tabindex="-1"></a>    <span class="at">min      =</span> <span class="fu">min</span>(x_ok),</span>
-<span id="cb20-9"><a href="#cb20-9" aria-hidden="true" tabindex="-1"></a>    <span class="at">max      =</span> <span class="fu">max</span>(x_ok),</span>
-<span id="cb20-10"><a href="#cb20-10" aria-hidden="true" tabindex="-1"></a>    <span class="at">stringsAsFactors =</span> <span class="cn">FALSE</span></span>
-<span id="cb20-11"><a href="#cb20-11" aria-hidden="true" tabindex="-1"></a>  )</span>
-<span id="cb20-12"><a href="#cb20-12" aria-hidden="true" tabindex="-1"></a>}</span>
-<span id="cb20-13"><a href="#cb20-13" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb20-14"><a href="#cb20-14" aria-hidden="true" tabindex="-1"></a>res <span class="ot">&lt;-</span> <span class="fu">do.call</span>(rbind, <span class="fu">Map</span>(stat_row, num_df, <span class="fu">names</span>(num_df)))</span>
-<span id="cb20-15"><a href="#cb20-15" aria-hidden="true" tabindex="-1"></a><span class="fu">rownames</span>(res) <span class="ot">&lt;-</span> <span class="cn">NULL</span></span>
-<span id="cb20-16"><a href="#cb20-16" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb20-17"><a href="#cb20-17" aria-hidden="true" tabindex="-1"></a>fmt <span class="ot">&lt;-</span> <span class="cf">function</span>(v) <span class="fu">formatC</span>(v, <span class="at">format =</span> <span class="st">"f"</span>, <span class="at">digits =</span> digits)</span>
-<span id="cb20-18"><a href="#cb20-18" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb20-19"><a href="#cb20-19" aria-hidden="true" tabindex="-1"></a><span class="fu">cat</span>(<span class="st">"| variable | n | mean | sd | min | max |</span><span class="sc">\n</span><span class="st">"</span>)</span>
-<span id="cb20-20"><a href="#cb20-20" aria-hidden="true" tabindex="-1"></a><span class="fu">cat</span>(<span class="st">"|---|---:|---:|---:|---:|---:|</span><span class="sc">\n</span><span class="st">"</span>)</span>
-<span id="cb20-21"><a href="#cb20-21" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> (i <span class="cf">in</span> <span class="fu">seq_len</span>(<span class="fu">nrow</span>(res))) {</span>
-<span id="cb20-22"><a href="#cb20-22" aria-hidden="true" tabindex="-1"></a>  <span class="fu">cat</span>(<span class="fu">sprintf</span>(<span class="st">"| %s | %d | %s | %s | %s | %s |</span><span class="sc">\n</span><span class="st">"</span>,</span>
-<span id="cb20-23"><a href="#cb20-23" aria-hidden="true" tabindex="-1"></a>              res<span class="sc">$</span>variable[i], res<span class="sc">$</span>n[i],</span>
-<span id="cb20-24"><a href="#cb20-24" aria-hidden="true" tabindex="-1"></a>              <span class="fu">fmt</span>(res<span class="sc">$</span>mean[i]), <span class="fu">fmt</span>(res<span class="sc">$</span>sd[i]),</span>
-<span id="cb20-25"><a href="#cb20-25" aria-hidden="true" tabindex="-1"></a>              <span class="fu">fmt</span>(res<span class="sc">$</span>min[i]),  <span class="fu">fmt</span>(res<span class="sc">$</span>max[i])))</span>
-<span id="cb20-26"><a href="#cb20-26" aria-hidden="true" tabindex="-1"></a>}</span>
-<span id="cb20-27"><a href="#cb20-27" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb20-28"><a href="#cb20-28" aria-hidden="true" tabindex="-1"></a><span class="cf">if</span> (<span class="fu">length</span>(skipped) <span class="sc">&gt;</span> <span class="dv">0</span>) {</span>
-<span id="cb20-29"><a href="#cb20-29" aria-hidden="true" tabindex="-1"></a>  <span class="fu">cat</span>(<span class="st">"</span><span class="sc">\n</span><span class="st">제외된 비수치형 변수:"</span>, <span class="fu">paste</span>(skipped, <span class="at">collapse =</span> <span class="st">", "</span>), <span class="st">"</span><span class="sc">\n</span><span class="st">"</span>)</span>
-<span id="cb20-30"><a href="#cb20-30" aria-hidden="true" tabindex="-1"></a>}</span>
-<span id="cb20-31"><a href="#cb20-31" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb20-32"><a href="#cb20-32" aria-hidden="true" tabindex="-1"></a><span class="cf">if</span> (<span class="sc">!</span><span class="fu">is.na</span>(out_path)) {</span>
-<span id="cb20-33"><a href="#cb20-33" aria-hidden="true" tabindex="-1"></a>  res_out <span class="ot">&lt;-</span> res</span>
-<span id="cb20-34"><a href="#cb20-34" aria-hidden="true" tabindex="-1"></a>  res_out[<span class="fu">c</span>(<span class="st">"mean"</span>, <span class="st">"sd"</span>, <span class="st">"min"</span>, <span class="st">"max"</span>)] <span class="ot">&lt;-</span></span>
-<span id="cb20-35"><a href="#cb20-35" aria-hidden="true" tabindex="-1"></a>    <span class="fu">lapply</span>(res_out[<span class="fu">c</span>(<span class="st">"mean"</span>, <span class="st">"sd"</span>, <span class="st">"min"</span>, <span class="st">"max"</span>)], round, <span class="at">digits =</span> digits)</span>
-<span id="cb20-36"><a href="#cb20-36" aria-hidden="true" tabindex="-1"></a>  <span class="fu">write.csv</span>(res_out, out_path, <span class="at">row.names =</span> <span class="cn">FALSE</span>, <span class="at">fileEncoding =</span> <span class="st">"UTF-8"</span>)</span>
-<span id="cb20-37"><a href="#cb20-37" aria-hidden="true" tabindex="-1"></a>  <span class="fu">cat</span>(<span class="st">"</span><span class="sc">\n</span><span class="st">저장됨:"</span>, out_path, <span class="st">"</span><span class="sc">\n</span><span class="st">"</span>)</span>
-<span id="cb20-38"><a href="#cb20-38" aria-hidden="true" tabindex="-1"></a>}</span></code></pre></div><button title="클립보드 복사" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb21"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb21-1"><a href="#cb21-1" aria-hidden="true" tabindex="-1"></a>stat_row <span class="ot">&lt;-</span> <span class="cf">function</span>(x, name) {</span>
+<span id="cb21-2"><a href="#cb21-2" aria-hidden="true" tabindex="-1"></a>  x_ok <span class="ot">&lt;-</span> x[<span class="sc">!</span><span class="fu">is.na</span>(x)]</span>
+<span id="cb21-3"><a href="#cb21-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">data.frame</span>(</span>
+<span id="cb21-4"><a href="#cb21-4" aria-hidden="true" tabindex="-1"></a>    <span class="at">variable =</span> name,</span>
+<span id="cb21-5"><a href="#cb21-5" aria-hidden="true" tabindex="-1"></a>    <span class="at">n        =</span> <span class="fu">length</span>(x_ok),</span>
+<span id="cb21-6"><a href="#cb21-6" aria-hidden="true" tabindex="-1"></a>    <span class="at">mean     =</span> <span class="fu">mean</span>(x_ok),</span>
+<span id="cb21-7"><a href="#cb21-7" aria-hidden="true" tabindex="-1"></a>    <span class="at">sd       =</span> <span class="fu">sd</span>(x_ok),</span>
+<span id="cb21-8"><a href="#cb21-8" aria-hidden="true" tabindex="-1"></a>    <span class="at">min      =</span> <span class="fu">min</span>(x_ok),</span>
+<span id="cb21-9"><a href="#cb21-9" aria-hidden="true" tabindex="-1"></a>    <span class="at">max      =</span> <span class="fu">max</span>(x_ok),</span>
+<span id="cb21-10"><a href="#cb21-10" aria-hidden="true" tabindex="-1"></a>    <span class="at">stringsAsFactors =</span> <span class="cn">FALSE</span></span>
+<span id="cb21-11"><a href="#cb21-11" aria-hidden="true" tabindex="-1"></a>  )</span>
+<span id="cb21-12"><a href="#cb21-12" aria-hidden="true" tabindex="-1"></a>}</span>
+<span id="cb21-13"><a href="#cb21-13" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb21-14"><a href="#cb21-14" aria-hidden="true" tabindex="-1"></a>res <span class="ot">&lt;-</span> <span class="fu">do.call</span>(rbind, <span class="fu">Map</span>(stat_row, num_df, <span class="fu">names</span>(num_df)))</span>
+<span id="cb21-15"><a href="#cb21-15" aria-hidden="true" tabindex="-1"></a><span class="fu">rownames</span>(res) <span class="ot">&lt;-</span> <span class="cn">NULL</span></span>
+<span id="cb21-16"><a href="#cb21-16" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb21-17"><a href="#cb21-17" aria-hidden="true" tabindex="-1"></a>fmt <span class="ot">&lt;-</span> <span class="cf">function</span>(v) <span class="fu">formatC</span>(v, <span class="at">format =</span> <span class="st">"f"</span>, <span class="at">digits =</span> digits)</span>
+<span id="cb21-18"><a href="#cb21-18" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb21-19"><a href="#cb21-19" aria-hidden="true" tabindex="-1"></a><span class="fu">cat</span>(<span class="st">"| variable | n | mean | sd | min | max |</span><span class="sc">\n</span><span class="st">"</span>)</span>
+<span id="cb21-20"><a href="#cb21-20" aria-hidden="true" tabindex="-1"></a><span class="fu">cat</span>(<span class="st">"|---|---:|---:|---:|---:|---:|</span><span class="sc">\n</span><span class="st">"</span>)</span>
+<span id="cb21-21"><a href="#cb21-21" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> (i <span class="cf">in</span> <span class="fu">seq_len</span>(<span class="fu">nrow</span>(res))) {</span>
+<span id="cb21-22"><a href="#cb21-22" aria-hidden="true" tabindex="-1"></a>  <span class="fu">cat</span>(<span class="fu">sprintf</span>(<span class="st">"| %s | %d | %s | %s | %s | %s |</span><span class="sc">\n</span><span class="st">"</span>,</span>
+<span id="cb21-23"><a href="#cb21-23" aria-hidden="true" tabindex="-1"></a>              res<span class="sc">$</span>variable[i], res<span class="sc">$</span>n[i],</span>
+<span id="cb21-24"><a href="#cb21-24" aria-hidden="true" tabindex="-1"></a>              <span class="fu">fmt</span>(res<span class="sc">$</span>mean[i]), <span class="fu">fmt</span>(res<span class="sc">$</span>sd[i]),</span>
+<span id="cb21-25"><a href="#cb21-25" aria-hidden="true" tabindex="-1"></a>              <span class="fu">fmt</span>(res<span class="sc">$</span>min[i]),  <span class="fu">fmt</span>(res<span class="sc">$</span>max[i])))</span>
+<span id="cb21-26"><a href="#cb21-26" aria-hidden="true" tabindex="-1"></a>}</span>
+<span id="cb21-27"><a href="#cb21-27" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb21-28"><a href="#cb21-28" aria-hidden="true" tabindex="-1"></a><span class="cf">if</span> (<span class="fu">length</span>(skipped) <span class="sc">&gt;</span> <span class="dv">0</span>) {</span>
+<span id="cb21-29"><a href="#cb21-29" aria-hidden="true" tabindex="-1"></a>  <span class="fu">cat</span>(<span class="st">"</span><span class="sc">\n</span><span class="st">제외된 비수치형 변수:"</span>, <span class="fu">paste</span>(skipped, <span class="at">collapse =</span> <span class="st">", "</span>), <span class="st">"</span><span class="sc">\n</span><span class="st">"</span>)</span>
+<span id="cb21-30"><a href="#cb21-30" aria-hidden="true" tabindex="-1"></a>}</span>
+<span id="cb21-31"><a href="#cb21-31" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb21-32"><a href="#cb21-32" aria-hidden="true" tabindex="-1"></a><span class="cf">if</span> (<span class="sc">!</span><span class="fu">is.na</span>(out_path)) {</span>
+<span id="cb21-33"><a href="#cb21-33" aria-hidden="true" tabindex="-1"></a>  res_out <span class="ot">&lt;-</span> res</span>
+<span id="cb21-34"><a href="#cb21-34" aria-hidden="true" tabindex="-1"></a>  res_out[<span class="fu">c</span>(<span class="st">"mean"</span>, <span class="st">"sd"</span>, <span class="st">"min"</span>, <span class="st">"max"</span>)] <span class="ot">&lt;-</span></span>
+<span id="cb21-35"><a href="#cb21-35" aria-hidden="true" tabindex="-1"></a>    <span class="fu">lapply</span>(res_out[<span class="fu">c</span>(<span class="st">"mean"</span>, <span class="st">"sd"</span>, <span class="st">"min"</span>, <span class="st">"max"</span>)], round, <span class="at">digits =</span> digits)</span>
+<span id="cb21-36"><a href="#cb21-36" aria-hidden="true" tabindex="-1"></a>  <span class="fu">write.csv</span>(res_out, out_path, <span class="at">row.names =</span> <span class="cn">FALSE</span>, <span class="at">fileEncoding =</span> <span class="st">"UTF-8"</span>)</span>
+<span id="cb21-37"><a href="#cb21-37" aria-hidden="true" tabindex="-1"></a>  <span class="fu">cat</span>(<span class="st">"</span><span class="sc">\n</span><span class="st">저장됨:"</span>, out_path, <span class="st">"</span><span class="sc">\n</span><span class="st">"</span>)</span>
+<span id="cb21-38"><a href="#cb21-38" aria-hidden="true" tabindex="-1"></a>}</span></code></pre></div><button title="클립보드 복사" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
 </div>
 <p>읽는 법을 연습 삼아 지도를 그려 보면 이렇다. 앞 3분의 1은 계산이 아니다 — 사용법 주석, 인자 검증, 옵션 파서, 파일 존재 확인(1~33행). 중간이 본론인데, 수치형 열만 골라내고(35~44행) 변수마다 <strong>결측을 뺀 뒤</strong> 다섯 통계를 낸다(46~57행). <code>x[!is.na(x)]</code> 한 줄이 3.3.1의 손코딩 판과 갈리는 지점이다. 나머지는 표 출력과 옵션 처리다(62~83행). 계산의 심장부는 결국 열 줄 남짓이고, 그 열 줄은 옳다 — 하지만 그것은 <strong>읽었으니까 할 수 있는 말</strong>이다.</p>
@@ -966,16 +972,16 @@ MD5 (run2.txt) = b96ab80f76f763e98cdf5074622a5c04</code></pre>
 <p>방금 만든 스킬은 판단할 자리가 없었다. 그래서 결정론적이었다. 그런데 모든 스킬이 그럴 수는 없다.</p>
 <p>규모를 넓힌 <code>survey-eda</code> 설계 예는 예비분석 전체를 다룬다 — 결측 패턴, 가중치 적용 기술통계, 척도 신뢰도, Quarto 보고서 생성까지. 여기에는 <strong>규칙으로 굳힐 수 없는 판단</strong>이 섞인다. 이 자료의 결측 코드가 <code>-9</code>인가 <code>99</code>인가, 어느 변수가 가중치인가, 어떤 문항이 한 척도인가. 틀리면 이후 분석 전체가 오염되는 결정들이다.</p>
 <p>그런 지점은 자동화하지 않고 <strong>⚠ 표시로 인간 확인 게이트를 만든다.</strong> 다음은 판단 게이트를 설명하기 위한 절차 예다. 공개된 원본 절차서의 인용으로 보지는 않는다.</p>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb23"><pre class="sourceCode markdown code-with-copy"><code class="sourceCode markdown"><span id="cb23-1"><a href="#cb23-1" aria-hidden="true" tabindex="-1"></a><span class="fu">## 1단계: 데이터 점검</span></span>
-<span id="cb23-2"><a href="#cb23-2" aria-hidden="true" tabindex="-1"></a><span class="ss">3. </span>⚠ 결측 코딩 후보(-9, -8, 99, 999, 빈 문자열)의 출현 빈도를 보고하고,</span>
-<span id="cb23-3"><a href="#cb23-3" aria-hidden="true" tabindex="-1"></a>   어떤 값을 결측으로 처리할지 사용자에게 확인받는다. 임의로 결정하지 않는다.</span></code></pre></div><button title="클립보드 복사" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb24"><pre class="sourceCode markdown code-with-copy"><code class="sourceCode markdown"><span id="cb24-1"><a href="#cb24-1" aria-hidden="true" tabindex="-1"></a><span class="fu">## 1단계: 데이터 점검</span></span>
+<span id="cb24-2"><a href="#cb24-2" aria-hidden="true" tabindex="-1"></a><span class="ss">3. </span>⚠ 결측 코딩 후보(-9, -8, 99, 999, 빈 문자열)의 출현 빈도를 보고하고,</span>
+<span id="cb24-3"><a href="#cb24-3" aria-hidden="true" tabindex="-1"></a>   어떤 값을 결측으로 처리할지 사용자에게 확인받는다. 임의로 결정하지 않는다.</span></code></pre></div><button title="클립보드 복사" class="code-copy-button"><i class="bi"></i></button></div>
 <p>좋은 스킬은 ’무엇을 자동으로 하는가’만큼 ’무엇을 자동으로 하지 않는가’를 명확히 적는다. 계획하고 실행한 뒤 검증하는 과정에서, 해석을 바꿀 결정을 사람이 확인하도록 멈추는 장치다.</p>
 <p>대신 게이트를 두는 순간 <strong>회차 간 변동이 따라온다.</strong> 매번 같은 것을 물어보는가? 어떤 회차에서는 묻지 않고 넘어가지는 않는가? 이 변동에 수를 붙이는 일이 5장의 평가 하니스다.</p>
 <p>계산 쪽은 반대다. 신뢰도나 가중 통계처럼 <strong>검증이 끝난 계산은 매번 생성시키지 않고 부품으로 못 박는다.</strong> <code>survey-eda</code>는 <code>scripts/eda_core.R</code>에 함수를 두고 절차서가 “새로 구현하지 않는다”고 지시한다. (공개 실습 자료에는 계산 부품만 있다. 절차서 전문과 실제 사용 이력은 이번 개정에서 확인하지 못했다.) 1.5.1에서 Quarto 문서 안에 등장했던 <code>w_desc_cont(df, vars, wt = "wt")</code>가 그 함수다 — 스킬이 만든 보고서가 스킬의 부품을 호출하고 있었던 셈이다.</p>
 <p>요약하면 <strong>판단은 게이트로 사람에게, 계산은 부품으로 코드에.</strong> 그리고 굳힐 수 있는 판단이라면 3.3.1처럼 아예 규칙으로 굳혀 게이트를 없애는 편이 낫다.</p>
 </div>
 </div>
-<p><strong>따라 하기</strong>: 위 두 파일을 그대로 만들어 <code>.claude/skills/desc-table/</code>에 두고, 스킬 이름을 대지 말고 자신의 데이터로 요청해 보라. 그리고 같은 요청을 세 번 넣어 표가 같은지 확인하라. 십중팔구 여기서 다루지 않은 한계가 하나는 드러날 것이다 — 문자로 코딩된 결측, 인코딩이 깨진 한글 변수명, 날짜 열. 그것을 <strong>코드로 막을지 함정 목록에 적을지</strong> 정하는 것이 여러분의 첫 설계 결정이다. 여력이 되면 같은 과제를 에이전트에게도 시켜 보라(3.3.2). 두 산출물을 나란히 읽는 것만큼 좋은 코드 읽기 연습은 드물다.</p>
+<p><strong>따라 하기</strong>: 3.3.1의 <code>SKILL.md</code>와 <code>scripts/describe.R</code> 두 파일을 만들어 <code>.claude/skills/desc-table/</code>에 두고, 스킬 이름을 대지 말고 자신의 데이터로 요청해 보라. 그리고 같은 요청을 세 번 넣어 표가 같은지 확인하라. 십중팔구 여기서 다루지 않은 한계가 하나는 드러날 것이다 — 문자로 코딩된 결측, 인코딩이 깨진 한글 변수명, 날짜 열. 그것을 <strong>코드로 막을지 함정 목록에 적을지</strong> 정하는 것이 여러분의 첫 설계 결정이다. 여력이 되면 같은 과제를 에이전트에게도 시켜 보라(3.3.2). 두 산출물을 나란히 읽는 것만큼 좋은 코드 읽기 연습은 드물다.</p>
 </section>
 </section>
 <section id="description-설계와-트리거-문제" class="level2">

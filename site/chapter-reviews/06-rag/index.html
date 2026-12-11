@@ -338,6 +338,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 </section>
 <section id="실습-①-zotero-연결" class="level2">
 <h2 class="anchored" data-anchor-id="실습-①-zotero-연결">6.4 실습 ①: Zotero 연결</h2>
+<p><strong>준비와 범위.</strong> 6.4와 6.6은 자신의 Zotero 라이브러리·Claude Code 또는 Google 계정을 사용하는 선택 경로다. 앱 설치·로그인·자료 전송 허용 범위를 먼저 확인한다. <code>uv</code>를 쓰려면 <a href="https://docs.astral.sh/uv/getting-started/installation/">공식 설치 안내</a>를 따른 뒤 새 터미널에서 <code>uv --version</code>이 실행되어야 한다. 아래 Zotero 패키지는 Python 3.11 이상이 필요하다(2026년 12월 11일 배포 메타데이터 확인). 계정 없이 시작하려면 6.5.1의 합성 초록 연습을 먼저 하고, 개인 라이브러리 연결과 실제 논문 추출을 완료했다고 기록하지 않는다.</p>
 <p>연결하는 길은 둘이다. 하나는 <strong>MCP라는 표준 규격으로 꽂아</strong> 대화하며 찾는 길이고, 다른 하나는 Zotero의 데이터베이스 파일을 <strong>직접 열어</strong> 임의로 질의하는 길이다. 앞의 길은 정해진 몇 가지 동작을 안전하게 반복하고, 뒤의 길은 무엇이든 물을 수 있는 대신 스키마를 상대해야 한다. 3장에서 배운 구분이 여기서 다시 나타난다 — 탐색은 가볍게, 임의 집계는 직접.</p>
 <section id="mcp란-무엇인가" class="level3">
 <h3 class="anchored" data-anchor-id="mcp란-무엇인가">6.4.1 MCP란 무엇인가</h3>
@@ -362,7 +363,8 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <section id="경로-a-zotero-mcp를-꽂고-물어보기" class="level3">
 <h3 class="anchored" data-anchor-id="경로-a-zotero-mcp를-꽂고-물어보기">6.4.2 경로 A: Zotero MCP를 꽂고 물어보기</h3>
 <p><strong>① Zotero 쪽 문을 연다.</strong> Zotero 데스크톱 앱은 자기 데이터베이스를 읽을 수 있는 창구(로컬 API)를 <code>localhost:23119</code>에 열어 줄 수 있는데, 기본값은 닫힘이다. 설정 → 고급에서 “이 컴퓨터의 다른 응용 프로그램이 Zotero와 통신하도록 허용”에 해당하는 항목을 켠 뒤 Zotero를 다시 시작한다. 켜졌는지는 명령 한 줄로 확인한다.</p>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb1"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="ex">curl</span> <span class="at">-s</span> <span class="st">"http://localhost:23119/api/users/0/items/top?limit=1"</span></span></code></pre></div><button title="클립보드 복사" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb1"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="ex">curl</span> <span class="at">-s</span> <span class="dt">\</span></span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a>  <span class="st">"http://localhost:23119/api/users/0/items/top?limit=1"</span></span></code></pre></div><button title="클립보드 복사" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="callout callout-style-default callout-tip no-icon callout-titled" title="실행 결과">
 <div class="callout-header d-flex align-content-center">
 <div class="callout-icon-container">
@@ -401,7 +403,8 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 </div>
 <p>의존성 설치 줄이 수십 개 지나간 뒤 마지막에 이 한 줄이 나온다. 위에서는 마지막 줄만 옮겼다.</p>
 <p><strong>③ 에이전트에 등록한다.</strong> 설치는 프로그램을 내려받은 것일 뿐, 에이전트는 아직 그런 것이 있는 줄 모른다.</p>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb5"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="ex">claude</span> mcp add zotero <span class="at">--scope</span> user <span class="at">--env</span> ZOTERO_LOCAL=true <span class="at">--</span> zotero-mcp</span></code></pre></div><button title="클립보드 복사" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb5"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="ex">claude</span> mcp add zotero <span class="at">--scope</span> user <span class="dt">\</span></span>
+<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a>  <span class="at">--env</span> ZOTERO_LOCAL=true <span class="at">--</span> zotero-mcp</span></code></pre></div><button title="클립보드 복사" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="callout callout-style-default callout-tip no-icon callout-titled" title="실행 결과">
 <div class="callout-header d-flex align-content-center">
 <div class="callout-icon-container">
@@ -431,7 +434,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <pre><code>zotero: zotero-mcp  - ✔ Connected</code></pre>
 </div>
 </div>
-<p><code>Connected</code>는 서버가 실행되어 도구 목록을 내놓았다는 뜻이다. Zotero를 켜지 않은 채로 하면 여기서 걸린다 — 서버는 떠도 그 뒤의 Zotero가 없기 때문이다.</p>
+<p><code>Connected</code>는 서버 연결을 확인하는 표시이지 원하는 문헌 검색의 성공 증거는 아니다. 연결 뒤 읽기 질의에서 실제 항목을 받았는지도 확인한다. <code>command not found</code>라면 설치된 실행 파일의 PATH를, 연결·검색 오류라면 Zotero 실행 여부와 로컬 API 설정을 점검한다. 권한이 거부되면 우회하지 말고 요청한 자료·동작이 허용 범위인지 확인한다.</p>
 <p>이제 물어볼 수 있다. 아래는 필자가 자기 라이브러리(저널 논문 4,823편 — 이 숫자를 어떻게 셌는지는 6.4.3에서 본다)에 실제로 넣은 지시와 그 응답이다.</p>
 <div class="callout callout-style-default callout-important no-icon callout-titled" title="에이전트에게 보낸 지시">
 <div class="callout-header d-flex align-content-center">
@@ -804,6 +807,11 @@ logs            translators</code></pre>
 <h2 class="anchored" data-anchor-id="실습-②-구조화-추출">6.5 실습 ②: 구조화 추출</h2>
 <section id="왜-요약이-아니라-추출인가" class="level3">
 <h3 class="anchored" data-anchor-id="왜-요약이-아니라-추출인가">6.5.1 왜 요약이 아니라 추출인가</h3>
+<p>계정 없이 원문 대조부터 연습할 수 있다. 실습 저장소 루트에서 다음을 실행한다. Python 3.10 이상 외 추가 패키지는 필요 없다.</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb22"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb22-1"><a href="#cb22-1" aria-hidden="true" tabindex="-1"></a><span class="bu">cd</span> ch06-rag</span>
+<span id="cb22-2"><a href="#cb22-2" aria-hidden="true" tabindex="-1"></a><span class="ex">python3</span> scripts/extract_demo.py</span>
+<span id="cb22-3"><a href="#cb22-3" aria-hidden="true" tabindex="-1"></a><span class="bu">cd</span> ..</span></code></pre></div><button title="클립보드 복사" class="code-copy-button"><i class="bi"></i></button></div>
+<p><code>N: 1,200</code>, <code>b: 0.12</code>, <code>SE: 0.04</code>가 출력되면 <code>sample_papers/fake_abstracts.md</code>의 해당 문장과 대조한다(경로는 <code>ch06-rag</code> 기준). 이 프로그램은 정규식으로 합성 초록을 읽는 연습이며 LLM·PDF·RAG 검색을 실행하지 않는다. 결과는 터미널에만 나오므로 검증 노트를 따로 저장한다. <code>None</code>이 나오면 값의 부재인지 표현 불일치인지 원문을 확인한다. 아래 실제 논문 과제는 별도 접근 권한과 사람이 하는 원문 대조가 필요하다.</p>
 <p>박스 6-1의 결론을 실행으로 옮긴다. 일반 요약은 무엇을 잃을지 모델이 정하지만, 구조화 추출은 무엇을 잃지 않을지 <strong>연구자가 템플릿으로 정한다.</strong> 부수 효과로 산출물이 논문 간 비교 가능해진다 — 추출 표 열 개를 쌓으면 그 자체가 문헌 검토의 뼈대다.</p>
 <p>표준 템플릿(필요에 따라 행을 추가한다):</p>
 <table class="caption-top table">
@@ -1052,8 +1060,11 @@ Harvard Dataverse 복제자료(10.7910/DVN/PQYF6M)에서 수치를 확인해
 <section id="에이전트에-붙일-수-있는가" class="level3">
 <h3 class="anchored" data-anchor-id="에이전트에-붙일-수-있는가">6.6.2 에이전트에 붙일 수 있는가</h3>
 <p>붙일 수 있다. 다만 6.4의 Zotero와는 사정이 다르고, 그 차이가 이 도구의 성격을 말해 준다.</p>
-<p>Zotero는 여러분 컴퓨터 안의 프로그램이므로 문을 열어 달라고 하면 열어 준다. NotebookLM은 구글의 서버에서 도는 웹 서비스이고, <strong>개인용 웹 서비스의 비공식 자동화와 조직용 공식 API를 구분해야 한다.</strong> 2026년 12월 11일 Google Cloud 문서에는 미리보기(Pre-GA) 단계의 조직용 노트북·소스 관리 API가 안내되어 있다(<a href="https://docs.cloud.google.com/gemini/enterprise/notebooklm-enterprise/docs/api-notebooks">공식 문서</a>). 계정·권한·지원 동작이 다르며, 여기 소개하는 개인용 CLI가 그 공식 API라는 뜻은 아니다. 아래 2026년 8월 실행 사례의 연결은 다른 방식으로 이루어진다 — 브라우저가 웹 화면에서 하는 일을 대신해 주는 비공식 도구를 쓰는 것이다. 파이썬 패키지로 배포되는 <code>notebooklm-py</code>가 그런 도구이고, 설치하면 <code>notebooklm</code>이라는 명령을 준다. 현재 설치법과 지원 버전은 <a href="https://github.com/teng-lin/notebooklm-py">프로젝트 README</a>에서 확인하고 <code>notebooklm --version</code>과 <code>--help</code>를 보존한다. 아래 도움말은 당시 캡처이며 현행 전체 기능 목록이 아니다. 첫 실행에서 브라우저 창이 열리고 사람이 구글 계정으로 로그인하면, 그 세션을 저장해 두었다가 이후로는 명령줄에서 부린다.</p>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb24"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb24-1"><a href="#cb24-1" aria-hidden="true" tabindex="-1"></a><span class="ex">notebooklm</span> <span class="at">--help</span></span></code></pre></div><button title="클립보드 복사" class="code-copy-button"><i class="bi"></i></button></div>
+<p>Zotero는 여러분 컴퓨터 안의 프로그램이므로 문을 열어 달라고 하면 열어 준다. NotebookLM은 구글의 서버에서 도는 웹 서비스이고, <strong>개인용 웹 서비스의 비공식 자동화와 조직용 공식 API를 구분해야 한다.</strong> 2026년 12월 11일 Google Cloud 문서에는 미리보기(Pre-GA) 단계의 조직용 노트북·소스 관리 API가 안내되어 있다(<a href="https://docs.cloud.google.com/gemini/enterprise/notebooklm-enterprise/docs/api-notebooks">공식 문서</a>). 계정·권한·지원 동작이 다르며, 여기 소개하는 개인용 CLI가 그 공식 API라는 뜻은 아니다. 아래 2026년 8월 실행 사례의 연결은 다른 방식으로 이루어진다 — 브라우저가 웹 화면에서 하는 일을 대신해 주는 비공식 도구를 쓰는 것이다. 파이썬 패키지로 배포되는 <code>notebooklm-py</code>가 그런 도구이고, 설치하면 <code>notebooklm</code>이라는 명령을 준다. 현재 설치법과 지원 버전은 <a href="https://github.com/teng-lin/notebooklm-py">프로젝트 README</a>에서 확인하고 <code>notebooklm --version</code>과 <code>--help</code>를 보존한다. 아래 도움말은 당시 캡처이며 현행 전체 기능 목록이 아니다. 인증은 명시적으로 <code>notebooklm login</code>을 실행해 브라우저에서 사람이 마친다. <code>--help</code>만 실행하면 로그인되지 않는다. 설치와 도움말 확인은 다음 순서다.</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb25"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb25-1"><a href="#cb25-1" aria-hidden="true" tabindex="-1"></a><span class="ex">uv</span> tool install <span class="st">"notebooklm-py[browser]"</span></span>
+<span id="cb25-2"><a href="#cb25-2" aria-hidden="true" tabindex="-1"></a><span class="ex">notebooklm</span> <span class="at">--version</span></span></code></pre></div><button title="클립보드 복사" class="code-copy-button"><i class="bi"></i></button></div>
+<p>명령을 찾지 못하면 <code>uv tool</code>이 안내한 실행 파일 디렉터리가 PATH에 있는지 확인하고 새 터미널을 연다. 로그인과 자료 업로드는 계정·외부 전송 범위를 확인한 뒤 직접 수행하며, 인증 실패를 임의 토큰 복사나 권한 우회로 해결하지 않는다.</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb26"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb26-1"><a href="#cb26-1" aria-hidden="true" tabindex="-1"></a><span class="ex">notebooklm</span> <span class="at">--help</span></span></code></pre></div><button title="클립보드 복사" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="callout callout-style-default callout-tip no-icon callout-titled" title="실행 결과 (발췌)">
 <div class="callout-header d-flex align-content-center">
 <div class="callout-icon-container">
@@ -1105,9 +1116,9 @@ Artifact Actions (use: notebooklm &lt;action&gt; &lt;type&gt;):
 <p>명령 묶음 몇 개는 지면에서 뺐다(라벨·컬렉션·프로필 관리 등). 남긴 것은 손대지 않았다.</p>
 <p>이 목록이 곧 자동화의 사정거리다. 노트북을 만들고(<code>create</code>), PDF를 넣고(<code>source add</code>), 질문하고(<code>ask</code>), 산출물을 만들어(<code>generate</code>) 내려받는(<code>download</code>) 일이 전부 명령 한 줄씩이다. 즉 <strong>6.6의 정찰을 스크립트로 반복할 수 있다.</strong> 주제가 바뀔 때마다 노트북을 손으로 만들던 일이 반복문 안으로 들어간다.</p>
 <p>목록의 마지막 두 줄이 에이전트와의 연결 방법인데, <strong>둘이 서로 다른 길이라는 점이 이 절에서 가장 볼 만한 대목이다.</strong></p>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb26"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb26-1"><a href="#cb26-1" aria-hidden="true" tabindex="-1"></a><span class="ex">notebooklm</span> skill install</span></code></pre></div><button title="클립보드 복사" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb28"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb28-1"><a href="#cb28-1" aria-hidden="true" tabindex="-1"></a><span class="ex">notebooklm</span> skill install</span></code></pre></div><button title="클립보드 복사" class="code-copy-button"><i class="bi"></i></button></div>
 <p>하나는 3장에서 배운 <strong>스킬</strong>이다. 에이전트에게 위 명령들의 사용법을 문서로 가르치면, “이 논문들로 노트북 만들어서 비교 질문 돌려 줘” 같은 한국어 요청에 에이전트가 알아서 명령을 조합한다.</p>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb27"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb27-1"><a href="#cb27-1" aria-hidden="true" tabindex="-1"></a><span class="ex">notebooklm</span> mcp install claude-code</span></code></pre></div><button title="클립보드 복사" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb29"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb29-1"><a href="#cb29-1" aria-hidden="true" tabindex="-1"></a><span class="ex">notebooklm</span> mcp install claude-code</span></code></pre></div><button title="클립보드 복사" class="code-copy-button"><i class="bi"></i></button></div>
 <p>다른 하나는 6.4에서 본 <strong>MCP</strong>다. 같은 기능을 도구 목록의 형태로 내놓는 서버를 에이전트에 등록한다.</p>
 <p>같은 도구에 붙는 길이 둘이라는 사실에서 배울 것이 있다. <strong>스킬은 “이 명령을 이렇게 쓴다”는 지식을 주고, MCP는 “이런 동작을 부를 수 있다”는 창구를 준다.</strong> 전자는 에이전트가 터미널을 쓸 수 있어야 성립하고 사람도 같은 명령을 그대로 칠 수 있다. 후자는 터미널 없이도 되고 동작이 구조화되어 있지만, 서버가 내놓지 않은 것은 할 수 없다(6.4.2에서 본 그 제약이다). 어느 쪽이 낫다기보다 <strong>에이전트에게 능력을 주는 길이 하나가 아니라는 것</strong>이 요점이고, 새 도구를 만났을 때 “이건 어느 쪽으로 붙는가”를 먼저 묻는 습관이 여기서 생긴다.</p>
 <p>세 가지 단서를 달아 둔다.</p>

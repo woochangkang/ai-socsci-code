@@ -385,10 +385,14 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 </section>
 <section id="실행해-보기" class="level3">
 <h3 class="anchored" data-anchor-id="실행해-보기">4.4.2 실행해 보기</h3>
-<p>Python 3.10 이상과 실습 저장소가 필요하다. AI 계정 없이 게이트를 확인할 수 있도록 기본값은 <strong>모의 모드</strong>다. 아래 명령은 실습 저장소 루트에서 시작하며, 원본 실습 폴더를 보존하도록 사본에서 실행한다.</p>
+<p>Python 3.10 이상과 Git, 실습 저장소가 필요하다. <code>python3 --version</code>으로 버전을 확인하고, 낮으면 <code>SETUP.md</code>의 설치 안내를 따른다. AI 계정 없이 게이트를 확인할 수 있도록 기본값은 <strong>모의 모드</strong>다. 아래 명령은 실습 저장소 루트에서 시작한다. 앞 장의 연습 폴더에 있다면 먼저 <code>cd ../ai-socsci-code</code>로 이동한다. 원본을 보존하도록 사본에서 실행하며, <code>writer-critic-practice</code>가 이미 있으면 새 이름을 정해 복사·이동 경로에 함께 적용한다.</p>
 <div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb2"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="fu">cp</span> <span class="at">-R</span> ch04-writer-critic ../writer-critic-practice</span>
 <span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a><span class="bu">cd</span> ../writer-critic-practice</span>
-<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a><span class="ex">python3</span> scripts/run_loop.py <span class="at">--round</span> 1 <span class="at">--output-dir</span> output</span></code></pre></div><button title="클립보드 복사" class="code-copy-button"><i class="bi"></i></button></div>
+<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a><span class="fu">git</span> init</span>
+<span id="cb2-4"><a href="#cb2-4" aria-hidden="true" tabindex="-1"></a><span class="fu">git</span> add README.md sample prompts scripts</span>
+<span id="cb2-5"><a href="#cb2-5" aria-hidden="true" tabindex="-1"></a><span class="fu">git</span> commit <span class="at">-m</span> <span class="st">"Start writer-critic practice"</span></span></code></pre></div><button title="클립보드 복사" class="code-copy-button"><i class="bi"></i></button></div>
+<p>Git 이름·전자우편 설정 오류가 나면 제1권의 설정을 마치고 마지막 커밋 명령만 다시 실행한다. 기본 초안은 <code>sample/intro_v0.md</code>다. 자기 글을 쓰려면 이 사본의 파일을 편집하고 먼저 저장한다. 이제 첫 모의 실행을 한다.</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb3"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="ex">python3</span> scripts/run_loop.py <span class="at">--round</span> 1 <span class="at">--output-dir</span> output</span></code></pre></div><button title="클립보드 복사" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="callout callout-style-default callout-tip no-icon callout-titled" title="실행 결과 — 모의 1라운드">
 <div class="callout-header d-flex align-content-center">
 <div class="callout-icon-container">
@@ -406,7 +410,8 @@ Edit the gate file, then rerun with --gate-file and same --round to revise.</cod
 </div>
 <p>첫 줄은 반론 기록, 둘째 줄은 사람이 채울 게이트 파일이다. 마지막 줄이 다음 행동을 알려 준다. <strong>아직 개정본은 없다.</strong> 모의 반론은 아래 구성 예시의 네 문장을 고정 출력하며, 여러분의 원고를 읽고 판단한 결과가 아니다.</p>
 <p>편집기로 <code>output/round1_gate.md</code>를 열어 각 반론의 문장 끝에 <code>[수용]</code> 또는 <code>[기각: 사유]</code>를 하나씩 붙인다. 반론 내용과 순서는 그대로 둔다. 선택을 마치면 이어서 실행한다.</p>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb4"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a><span class="ex">python3</span> scripts/run_loop.py <span class="at">--round</span> 1 <span class="at">--output-dir</span> output <span class="at">--gate-file</span> output/round1_gate.md</span></code></pre></div><button title="클립보드 복사" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb5"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="ex">python3</span> scripts/run_loop.py <span class="at">--round</span> 1 <span class="at">--output-dir</span> output <span class="dt">\</span></span>
+<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a>  <span class="at">--gate-file</span> output/round1_gate.md</span></code></pre></div><button title="클립보드 복사" class="code-copy-button"><i class="bi"></i></button></div>
 <p>하나라도 수용하면 <code>round1_decisions.md</code>에 판정이 보존되고 <code>round1_revision.md</code>가 생긴다. 모의 개정본은 원문을 고치지 않고 수용 항목만 메모로 붙인다. 전부 기각하면 다음과 같이 종료한다.</p>
 <div class="callout callout-style-default callout-tip no-icon callout-titled" title="실행 결과 — 전부 기각한 게이트">
 <div class="callout-header d-flex align-content-center">
@@ -423,9 +428,18 @@ Edit the gate file, then rerun with --gate-file and same --round to revise.</cod
 </div>
 <p>표시 누락, 상충한 표시, 기각 사유 누락은 오류로 멈춘다. 게이트를 적용할 때 새 반론을 다시 생성하지 않으므로, 사람이 읽은 반론과 적용 대상이 달라지지 않는다.</p>
 <p>수용 항목이 있어 1라운드 개정본을 만들었다면 2라운드는 그 파일을 명시해 이어받는다.</p>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb6"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a><span class="ex">python3</span> scripts/run_loop.py <span class="at">--round</span> 2 <span class="at">--draft</span> output/round1_revision.md <span class="at">--output-dir</span> output</span></code></pre></div><button title="클립보드 복사" class="code-copy-button"><i class="bi"></i></button></div>
-<p>다시 <code>round2_gate.md</code>를 편집한 뒤 같은 명령에 <code>--gate-file output/round2_gate.md</code>를 붙인다. 모의 모드의 고정 반론으로는 글의 품질 개선을 평가할 수 없고, 입력·판정·산출물의 연결만 확인할 수 있다. 실제 모델 호출은 README의 <code>--live</code> 절차를 따른다. API 키와 SDK, 계정에서 지원하는 모델 ID가 필요하며 호출 비용이 발생한다. 모델 ID는 <code>--model</code> 또는 <code>ANTHROPIC_MODEL</code>로 지정한다. 이번 개정에서는 유료 API를 재실행하지 않았다.</p>
-<p>검토가 끝나면 여러분의 실습 저장소에서 <code>git add output</code>과 <code>git commit</code>으로 기록한다. 기존 개정본은 덮어쓰지 않으므로 재실험은 새 출력 폴더에서 한다.</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb7"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a><span class="ex">python3</span> scripts/run_loop.py <span class="at">--round</span> 2 <span class="dt">\</span></span>
+<span id="cb7-2"><a href="#cb7-2" aria-hidden="true" tabindex="-1"></a>  <span class="at">--draft</span> output/round1_revision.md <span class="at">--output-dir</span> output</span></code></pre></div><button title="클립보드 복사" class="code-copy-button"><i class="bi"></i></button></div>
+<p>다시 <code>output/round2_gate.md</code>를 편집한 뒤 적용한다.</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb8"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a><span class="ex">python3</span> scripts/run_loop.py <span class="at">--round</span> 2 <span class="dt">\</span></span>
+<span id="cb8-2"><a href="#cb8-2" aria-hidden="true" tabindex="-1"></a>  <span class="at">--draft</span> output/round1_revision.md <span class="at">--output-dir</span> output <span class="dt">\</span></span>
+<span id="cb8-3"><a href="#cb8-3" aria-hidden="true" tabindex="-1"></a>  <span class="at">--gate-file</span> output/round2_gate.md</span></code></pre></div><button title="클립보드 복사" class="code-copy-button"><i class="bi"></i></button></div>
+<p>모의 모드의 고정 반론으로는 글의 품질 개선을 평가할 수 없고, 입력·판정·산출물의 연결만 확인할 수 있다. 실제 모델 호출은 README의 <code>--live</code> 절차를 따른다. API 키와 SDK, 계정에서 지원하는 모델 ID가 필요하며 호출 비용이 발생한다. 모델 ID는 <code>--model</code> 또는 <code>ANTHROPIC_MODEL</code>로 지정한다. 이번 개정에서는 유료 API를 재실행하지 않았다.</p>
+<p>검토가 끝나면 같은 사본 폴더에서 기록하고 실습 저장소 루트로 돌아간다. 전부 기각해 1라운드에서 끝냈어도 반론·게이트·판정은 기록할 수 있다.</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb9"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a><span class="fu">git</span> add output</span>
+<span id="cb9-2"><a href="#cb9-2" aria-hidden="true" tabindex="-1"></a><span class="fu">git</span> commit <span class="at">-m</span> <span class="st">"Record writer-critic decisions"</span></span>
+<span id="cb9-3"><a href="#cb9-3" aria-hidden="true" tabindex="-1"></a><span class="bu">cd</span> ../ai-socsci-code</span></code></pre></div><button title="클립보드 복사" class="code-copy-button"><i class="bi"></i></button></div>
+<p>기존 개정본은 덮어쓰지 않으므로 재실험은 새 출력 폴더에서 한다. 예를 들어 각 명령의 <code>--output-dir output</code>을 <code>--output-dir output-retry</code>로 바꾸면, 게이트·초안 경로도 <code>output-retry/</code>로 맞춰야 한다. 표시 누락 오류는 게이트만 고친 뒤 적용 명령을 다시 실행하고, 전부 기각했다면 존재하지 않는 개정본으로 2라운드를 시작하지 않는다.</p>
 </section>
 <section id="지면-예시" class="level3">
 <h3 class="anchored" data-anchor-id="지면-예시">4.4.3 지면 예시</h3>

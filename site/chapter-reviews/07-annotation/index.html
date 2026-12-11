@@ -369,8 +369,10 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <p>수집 경로는 <strong>열린국회정보</strong>(<code>open.assembly.go.kr</code>)가 기본이고, 의안정보시스템 웹 화면은 검증·보완용이다. 포털에서 인증키를 발급받은 뒤, 의안검색 API를 대수별로 호출한다.</p>
 <p>호출 형식은 이렇다. 엔드포인트가 <code>https://open.assembly.go.kr/portal/openapi/{API_ID}</code>이고, 의안검색의 ID는 <code>TVBPMBILL11</code>, 필수 파라미터는 대수를 뜻하는 <code>AGE</code>다. 공통 파라미터로 인증키 <code>KEY</code>, 페이지 번호 <code>pIndex</code>, 한 페이지 건수 <code>pSize</code>가 있다.</p>
 <p>22대 국회 의안을 100건 요청하는 명령이다. 아래 출력은 2026년 8월 기록이며 현재 건수·위원회명은 달라질 수 있다. 2026년 12월 11일 같은 무인증 요청을 재확인했을 때도 정상 코드와 5행이 왔으며 총건수는 23,285였다. 인증키를 사용한 전체 수집은 재실행하지 않았다.</p>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb1"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="ex">curl</span> <span class="at">-A</span> <span class="st">"Mozilla/5.0"</span> <span class="dt">\</span></span>
-<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a>  <span class="st">"https://open.assembly.go.kr/portal/openapi/TVBPMBILL11?Type=json&amp;AGE=22&amp;pIndex=1&amp;pSize=100"</span></span></code></pre></div><button title="클립보드 복사" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb1"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="ex">curl</span> <span class="at">-A</span> <span class="st">"Mozilla/5.0"</span> <span class="at">--get</span> <span class="dt">\</span></span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a>  <span class="st">"https://open.assembly.go.kr/portal/openapi/TVBPMBILL11"</span> <span class="dt">\</span></span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a>  <span class="at">--data-urlencode</span> <span class="st">"Type=json"</span> <span class="at">--data-urlencode</span> <span class="st">"AGE=22"</span> <span class="dt">\</span></span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a>  <span class="at">--data-urlencode</span> <span class="st">"pIndex=1"</span> <span class="at">--data-urlencode</span> <span class="st">"pSize=100"</span></span></code></pre></div><button title="클립보드 복사" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="callout callout-style-default callout-tip no-icon callout-titled" title="실행 결과 (요약)">
 <div class="callout-header d-flex align-content-center">
 <div class="callout-icon-container">
@@ -408,7 +410,7 @@ RESULT: {'CODE': 'INFO-000', 'MESSAGE': '정상 처리되었습니다.'}
 <p>두 출력에서 <strong>다른 것은 마지막 줄뿐이다.</strong> <code>RESULT</code>도 총건수도 같다. 만약 여러분이 <code>list_total_count</code>만 확인하고 넘어갔다면, 5건짜리 자료로 나머지 분석을 다 했을 것이다. 컬럼 목록도 지면에 맞게 뒤를 줄였다 — 실제로는 24개가 온다.</p>
 <p>이것이 이 장에서 <strong>수집 검증을 따로 요구하는 이유</strong>다. 5장에서 “실패를 조용히 삼키지 말라”고 했는데, 남의 API는 우리 사정을 봐주지 않는다. 조용한 실패를 우리 쪽에서 시끄럽게 만들어야 한다.</p>
 <p>세 가지를 덧붙인다. 첫째, <code>pSize</code>의 기본값도 5이므로 명시하지 않으면 역시 조금만 받는다. 둘째, <code>User-Agent</code> 헤더가 없으면 <code>Bad Request.</code> 한 줄만 돌아온다 — 필자도 이 벽에 한 번 부딪혔다. 셋째, 마지막 페이지를 지나치면 <code>INFO-200</code>(해당 데이터 없음)이 오는데 이것은 오류가 아니라 정상 응답이므로, <strong>반복문의 종료 조건으로 쓰기에 적합하다.</strong></p>
-<p>이제 페이지네이션을 붙여 실제로 여러 쪽을 받아 본다.</p>
+<p>이제 페이지네이션 구조를 살펴본다. 다음은 실제 수집기의 <strong>설명용 발췌</strong>이며 독립 실행 파일이 아니다. <code>json</code>·<code>time</code>·<code>urllib.request</code> import, 인증키를 안전하게 읽는 부분, 재시도·저장·중단 상한은 생략돼 있다. 그대로 붙여 넣어 실행하지 말고, 구현할 때 각 항목과 받은 행 수·중복 ID 검사를 추가한다. 아래 400건 출력은 과거 실행 기록이며 이 발췌만으로 재현한 결과가 아니다.</p>
 <div class="callout callout-style-default callout-note no-icon callout-titled" title="Python 스크립트 — 01_collect.py (발췌)">
 <div class="callout-header d-flex align-content-center">
 <div class="callout-icon-container">
@@ -1159,7 +1161,7 @@ RESULT: {'CODE': 'INFO-000', 'MESSAGE': '정상 처리되었습니다.'}
 <p>의외로 실무의 발목을 잡는 지점이다. 코더에게 무엇을 건넬 것인가. 엑셀 파일은 익숙하지만 본문이 길면 셀 안에서 읽기가 고통스럽고, 웹 기반 코딩 도구는 계정·서버·비용이 따라온다.</p>
 <p>필자가 택한 방식은 <strong>자족적인 단일 HTML 파일</strong>이다. 항목 전부를 한 파일에 담아 코더에게 보내면, 코더는 그 파일을 브라우저로 열어 코딩하고 끝나면 CSV를 내려받아 회신한다. 서버도 계정도 설치도 없다.</p>
 <p>아래에서 뜯어보는 파일은 <strong>이 장의 젠더 과제가 아니라 같은 연구실의 다른 검증 과제</strong>(국회의원 운동경력 확인, 337건)의 것이다. 형식이 더 발전한 판본이라 본보기로 삼는다 — 젠더 과제에서는 같은 일을 엑셀 배포로 했고, 그쪽이 겪은 불편이 이 도구를 낳았다.</p>
-<p>실제로 배포한 파일이 무엇으로 되어 있는지 열어 보자.</p>
+<p>실제로 배포한 파일을 분석했던 기록을 보자. <strong>아래 두 명령은 공개 실습이 아니라 비공개 연구 파일의 과거 분석 기록이다.</strong> <code>1314_review_20260801.html</code>은 공개 저장소에 없으므로 새 clone에서 실행하면 파일 없음 오류가 난다. 이 파일을 찾거나 개인 자료로 대체할 필요는 없다. 독자 과제는 절 말미의 코딩 화면 설계와 7.8의 공개 합성 자료 실습이다.</p>
 <div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb17"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb17-1"><a href="#cb17-1" aria-hidden="true" tabindex="-1"></a><span class="ex">python3</span> <span class="at">-c</span> <span class="st">"</span></span>
 <span id="cb17-2"><a href="#cb17-2" aria-hidden="true" tabindex="-1"></a><span class="st">import re</span></span>
 <span id="cb17-3"><a href="#cb17-3" aria-hidden="true" tabindex="-1"></a><span class="st">t = open('1314_review_20260801.html', encoding='utf-8').read()</span></span>
@@ -1659,9 +1661,11 @@ script 블록: 3
 </section>
 <section id="실습-과제" class="level2">
 <h2 class="anchored" data-anchor-id="실습-과제">7.8 실습 과제</h2>
-<p><strong>먼저 공개 모의 예제를 실행한다.</strong> 실습 저장소의 <code>ch07-annotation/</code>에서 아래 명령을 실행하면 합성 의안 20건을 키워드 규칙으로 분류한다. R의 <code>readr</code>, <code>dplyr</code>가 필요하고 κ까지 계산하려면 <code>irr</code>도 설치한다.</p>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb22"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb22-1"><a href="#cb22-1" aria-hidden="true" tabindex="-1"></a><span class="ex">Rscript</span> scripts/agreement_demo.R</span></code></pre></div><button title="클립보드 복사" class="code-copy-button"><i class="bi"></i></button></div>
-<p>2026년 12월 11일 재실행 결과는 정확도 0.750, 비가중 Cohen’s κ 0.620이었다. <code>irr</code>가 없으면 정확도와 혼동표만 출력한다. 이는 공개 합성 표본의 모의 계산이며 7.7의 비공개 연구자료 수치를 재현한 것이 아니다.</p>
+<p><strong>먼저 공개 모의 예제를 실행한다.</strong> 아래는 <code>ai-socsci-code</code> 루트에서 시작한다. R의 <code>readr</code>, <code>dplyr</code>가 필요하고 κ까지 계산하려면 <code>irr</code>도 설치한다. <code>SETUP.md</code>의 설치 명령을 실행한 뒤 다음을 입력한다.</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb22"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb22-1"><a href="#cb22-1" aria-hidden="true" tabindex="-1"></a><span class="bu">cd</span> ch07-annotation</span>
+<span id="cb22-2"><a href="#cb22-2" aria-hidden="true" tabindex="-1"></a><span class="ex">Rscript</span> scripts/agreement_demo.R</span>
+<span id="cb22-3"><a href="#cb22-3" aria-hidden="true" tabindex="-1"></a><span class="bu">cd</span> ..</span></code></pre></div><button title="클립보드 복사" class="code-copy-button"><i class="bi"></i></button></div>
+<p>2026년 12월 11일 재실행 결과는 정확도 0.750, 비가중 Cohen’s κ 0.620이었다. <code>irr</code>가 없으면 정확도와 혼동표만 출력하므로 κ 계산까지 성공했다고 기록하지 않는다. 패키지 없음 오류는 필요한 패키지를 설치한 뒤 다시 실행한다. 혼동표의 합계가 20이고 대각선 합계가 15인지 확인하자. 결과는 터미널에만 출력되며 별도 결과 파일은 만들지 않는다. 이는 공개 합성 표본의 모의 계산이며 7.7의 비공개 연구자료 수치를 재현한 것이 아니다. 아래 네 과제는 별도 자료·코더·인증 또는 실제 모델 호출이 필요한 확장 경로다.</p>
 <ol type="1">
 <li><p><strong>수집과 그 검증.</strong> 열린국회정보 API로 특정 대수·특정 소관위의 법안을 수집하라(2,000건 내외가 실습에 적당하다). 회기별 건수를 국회 공식 통계와 대조해 <strong>수집 검증을 통과한 사실을 보고서에 적는다.</strong> 통과하지 못하면 그 원인을 찾는 것까지가 과제다.</p></li>
 <li><p><strong>코드북에서 골든셋까지.</strong> 젠더 관련성 코드북 v1을 작성하고, 두 사람이 100건을 독립 코딩해 κ를 산출하라. 불일치 조정 회의록을 남기고, 회의에서 내린 판정을 <strong>코드북 v2의 규칙으로 승격</strong>시킨다. 7.3.3의 보강 규칙 표가 형식의 본보기다.</p></li>

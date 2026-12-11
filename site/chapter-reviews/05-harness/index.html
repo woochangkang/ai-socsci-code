@@ -462,7 +462,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 </section>
 <section id="실습-r로-만드는-최소-평가-하니스" class="level3">
 <h3 class="anchored" data-anchor-id="실습-r로-만드는-최소-평가-하니스">5.3.3 실습: R로 만드는 최소 평가 하니스</h3>
-<p>먼저 실제 실행 가능한 경로를 확인하자. 실습 저장소 루트에서 <code>ch05-eval-harness</code>로 이동한다. Python 3.10 이상이면 아래 모의 분류기를 추가 패키지나 AI 계정 없이 실행할 수 있다.</p>
+<p>먼저 실제 실행 가능한 경로를 확인하자. 아래는 <code>ai-socsci-code</code> 루트에서 시작한다. 앞 장의 <code>writer-critic-practice</code>에 있다면 <code>cd ../ai-socsci-code</code>로 돌아온다. Python 3.10 이상인지 <code>python3 --version</code>으로 확인하면 아래 모의 분류기는 추가 패키지나 AI 계정 없이 실행할 수 있다.</p>
 <div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb2"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="bu">cd</span> ch05-eval-harness</span>
 <span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a><span class="ex">python3</span> python/run_eval.py</span></code></pre></div><button title="클립보드 복사" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="callout callout-style-default callout-tip no-icon callout-titled" title="실행 결과 — 모의 분류기 (첫 두 줄 발췌)">
@@ -479,7 +479,8 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 confusion human-&gt;model: {('정책', '정책'): 7, ('정쟁', '정쟁'): 5, ('절차', '절차'): 5, ('정쟁', '정책'): 2, ('절차', '정책'): 1}</code></pre>
 </div>
 </div>
-<p>20건 중 17건을 맞혔다는 뜻이다. 정쟁 2건과 절차 1건이 정책으로 분류됐다. 이어지는 출력은 저장 위치와 프롬프트 앞부분을 알려 준다. 건별 결과는 <code>output/eval_dev20_mock.csv</code>에 남는다. R 대안은 <code>Rscript R/run_eval.R</code>이며 <code>readr</code>·<code>dplyr</code>가 필요하다. 두 구현의 판정은 같다.</p>
+<p>20건 중 17건을 맞혔다는 뜻이다. 정쟁 2건과 절차 1건이 정책으로 분류됐다. 이어지는 출력은 저장 위치와 프롬프트 앞부분을 알려 준다. 건별 결과는 <code>output/eval_dev20_mock.csv</code>에 남는다. R 대안은 <code>Rscript R/run_eval.R</code>이며 <code>readr</code>·<code>dplyr</code> 설치법은 <code>SETUP.md</code>에 있다. 두 구현의 판정은 같다.</p>
+<p>성공 판정은 종료 메시지만 보는 것이 아니다. 결과 CSV를 편집기나 스프레드시트로 열어 헤더를 제외한 20행, 정답과 예측이 다른 3행을 확인하고 원래 <code>golden/dev_20.csv</code>와 대조한다. 이 파일은 재실행 때 덮어쓰므로 비교할 결과는 먼저 다른 이름으로 복사한다. 경로 오류가 나면 현재 폴더가 <code>ch05-eval-harness</code>인지 확인하고, R 패키지 오류는 필요한 패키지를 설치한 뒤 같은 명령을 다시 실행한다. 실습을 마치면 <code>cd ..</code>로 저장소 루트에 돌아간다.</p>
 <p>이 분류기는 고정 키워드 규칙이다. <strong>프롬프트 파일을 바꿔도 판정은 바뀌지 않는다.</strong> 실제 LLM 연결, 재시도, 호출별 비용 로깅과 α 계산은 구현되어 있지 않다. 합성 20건은 실행 확인용이며 모집단 성능의 근거로 쓰지 않는다.</p>
 <p>다음은 이를 실제 API 평가로 확장할 때의 <strong>설명용 코드 골격</strong>이다. <code>call_llm()</code>과 <code>dev_150.csv</code>, v2·v3 프롬프트는 구현·준비해야 할 자리표시자이며 그대로 실행되지 않는다.</p>
 <div class="callout callout-style-default callout-note no-icon callout-titled" title="설계 코드 — API 평가 하니스 (설명용)">
@@ -498,20 +499,31 @@ confusion human-&gt;model: {('정책', '정책'): 7, ('정쟁', '정쟁'): 5, ('
 <span id="cb4-4"><a href="#cb4-4" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb4-5"><a href="#cb4-5" aria-hidden="true" tabindex="-1"></a><span class="co"># 1. 골든셋 로드 -----------------------------------------------</span></span>
 <span id="cb4-6"><a href="#cb4-6" aria-hidden="true" tabindex="-1"></a>golden <span class="ot">&lt;-</span> <span class="fu">read_csv</span>(<span class="st">"golden/dev_150.csv"</span>)</span>
-<span id="cb4-7"><a href="#cb4-7" aria-hidden="true" tabindex="-1"></a><span class="co"># 컬럼: id, text, human_label</span></span>
-<span id="cb4-8"><a href="#cb4-8" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb4-9"><a href="#cb4-9" aria-hidden="true" tabindex="-1"></a><span class="co"># 2. 파이프라인 호출 함수 ---------------------------------------</span></span>
-<span id="cb4-10"><a href="#cb4-10" aria-hidden="true" tabindex="-1"></a><span class="co"># call_llm()은 독자가 구현할 자리표시자다. 프롬프트와 텍스트를 받아</span></span>
-<span id="cb4-11"><a href="#cb4-11" aria-hidden="true" tabindex="-1"></a><span class="co"># API 호출·응답 파싱·스키마 검증·재시도를 구현해야 한다.</span></span>
-<span id="cb4-12"><a href="#cb4-12" aria-hidden="true" tabindex="-1"></a>classify_one <span class="ot">&lt;-</span> <span class="cf">function</span>(text, prompt_file, model) {</span>
-<span id="cb4-13"><a href="#cb4-13" aria-hidden="true" tabindex="-1"></a>  raw <span class="ot">&lt;-</span> <span class="fu">call_llm</span>(</span>
-<span id="cb4-14"><a href="#cb4-14" aria-hidden="true" tabindex="-1"></a>    <span class="at">prompt =</span> <span class="fu">read_file</span>(prompt_file),</span>
-<span id="cb4-15"><a href="#cb4-15" aria-hidden="true" tabindex="-1"></a>    <span class="at">input  =</span> text,</span>
-<span id="cb4-16"><a href="#cb4-16" aria-hidden="true" tabindex="-1"></a>    <span class="at">model  =</span> model,</span>
-<span id="cb4-17"><a href="#cb4-17" aria-hidden="true" tabindex="-1"></a>    <span class="at">schema =</span> <span class="fu">c</span>(<span class="st">"label"</span>, <span class="st">"rationale"</span>)   <span class="co"># 필드 설계 예; 실제 검증은 별도 구현</span></span>
-<span id="cb4-18"><a href="#cb4-18" aria-hidden="true" tabindex="-1"></a>  )</span>
-<span id="cb4-19"><a href="#cb4-19" aria-hidden="true" tabindex="-1"></a>  raw<span class="sc">$</span>label</span>
-<span id="cb4-20"><a href="#cb4-20" aria-hidden="true" tabindex="-1"></a>}</span></code></pre></div><button title="클립보드 복사" class="code-copy-button"><i class="bi"></i></button></div>
+<span id="cb4-7"><a href="#cb4-7" aria-hidden="true" tabindex="-1"></a><span class="co"># 컬럼: id, text, human_label</span></span></code></pre></div><button title="클립보드 복사" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+</div>
+<div class="callout callout-style-default callout-note no-icon callout-titled" title="설계 코드 — API 호출 함수 (설명용, 계속)">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon no-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">노트</span>설계 코드 — API 호출 함수 (설명용, 계속)
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb5"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="co"># 2. 파이프라인 호출 함수 ---------------------------------------</span></span>
+<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a><span class="co"># call_llm()은 독자가 구현할 자리표시자다. 프롬프트와 텍스트를 받아</span></span>
+<span id="cb5-3"><a href="#cb5-3" aria-hidden="true" tabindex="-1"></a><span class="co"># API 호출·응답 파싱·스키마 검증·재시도를 구현해야 한다.</span></span>
+<span id="cb5-4"><a href="#cb5-4" aria-hidden="true" tabindex="-1"></a>classify_one <span class="ot">&lt;-</span> <span class="cf">function</span>(text, prompt_file, model) {</span>
+<span id="cb5-5"><a href="#cb5-5" aria-hidden="true" tabindex="-1"></a>  raw <span class="ot">&lt;-</span> <span class="fu">call_llm</span>(</span>
+<span id="cb5-6"><a href="#cb5-6" aria-hidden="true" tabindex="-1"></a>    <span class="at">prompt =</span> <span class="fu">read_file</span>(prompt_file),</span>
+<span id="cb5-7"><a href="#cb5-7" aria-hidden="true" tabindex="-1"></a>    <span class="at">input  =</span> text,</span>
+<span id="cb5-8"><a href="#cb5-8" aria-hidden="true" tabindex="-1"></a>    <span class="at">model  =</span> model,</span>
+<span id="cb5-9"><a href="#cb5-9" aria-hidden="true" tabindex="-1"></a>    <span class="at">schema =</span> <span class="fu">c</span>(<span class="st">"label"</span>, <span class="st">"rationale"</span>)   <span class="co"># 필드 설계 예; 실제 검증은 별도 구현</span></span>
+<span id="cb5-10"><a href="#cb5-10" aria-hidden="true" tabindex="-1"></a>  )</span>
+<span id="cb5-11"><a href="#cb5-11" aria-hidden="true" tabindex="-1"></a>  raw<span class="sc">$</span>label</span>
+<span id="cb5-12"><a href="#cb5-12" aria-hidden="true" tabindex="-1"></a>}</span></code></pre></div><button title="클립보드 복사" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
 </div>
 <div class="callout callout-style-default callout-note no-icon callout-titled" title="설계 코드 — 평가 실행 (설명용, 계속)">
@@ -524,21 +536,21 @@ confusion human-&gt;model: {('정책', '정책'): 7, ('정쟁', '정쟁'): 5, ('
 </div>
 </div>
 <div class="callout-body-container callout-body">
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb5"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="co"># 3. 골든셋 순회 ------------------------------------------------</span></span>
-<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a>run_eval <span class="ot">&lt;-</span> <span class="cf">function</span>(golden, prompt_file, model, run_id) {</span>
-<span id="cb5-3"><a href="#cb5-3" aria-hidden="true" tabindex="-1"></a>  results <span class="ot">&lt;-</span> golden <span class="sc">|&gt;</span></span>
-<span id="cb5-4"><a href="#cb5-4" aria-hidden="true" tabindex="-1"></a>    <span class="fu">mutate</span>(</span>
-<span id="cb5-5"><a href="#cb5-5" aria-hidden="true" tabindex="-1"></a>      <span class="at">llm_label =</span> <span class="fu">map_chr</span>(text, classify_one,</span>
-<span id="cb5-6"><a href="#cb5-6" aria-hidden="true" tabindex="-1"></a>                          <span class="at">prompt_file =</span> prompt_file, <span class="at">model =</span> model),</span>
-<span id="cb5-7"><a href="#cb5-7" aria-hidden="true" tabindex="-1"></a>      <span class="at">prompt    =</span> prompt_file,</span>
-<span id="cb5-8"><a href="#cb5-8" aria-hidden="true" tabindex="-1"></a>      <span class="at">model     =</span> model,</span>
-<span id="cb5-9"><a href="#cb5-9" aria-hidden="true" tabindex="-1"></a>      <span class="at">run_id    =</span> run_id,</span>
-<span id="cb5-10"><a href="#cb5-10" aria-hidden="true" tabindex="-1"></a>      <span class="at">ts        =</span> <span class="fu">Sys.time</span>()</span>
-<span id="cb5-11"><a href="#cb5-11" aria-hidden="true" tabindex="-1"></a>    )</span>
-<span id="cb5-12"><a href="#cb5-12" aria-hidden="true" tabindex="-1"></a>  <span class="co"># 모든 실행을 이력으로 축적 (로깅)</span></span>
-<span id="cb5-13"><a href="#cb5-13" aria-hidden="true" tabindex="-1"></a>  <span class="fu">write_csv</span>(results, <span class="fu">str_glue</span>(<span class="st">"runs/{run_id}.csv"</span>))</span>
-<span id="cb5-14"><a href="#cb5-14" aria-hidden="true" tabindex="-1"></a>  results</span>
-<span id="cb5-15"><a href="#cb5-15" aria-hidden="true" tabindex="-1"></a>}</span></code></pre></div><button title="클립보드 복사" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb6"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a><span class="co"># 3. 골든셋 순회 ------------------------------------------------</span></span>
+<span id="cb6-2"><a href="#cb6-2" aria-hidden="true" tabindex="-1"></a>run_eval <span class="ot">&lt;-</span> <span class="cf">function</span>(golden, prompt_file, model, run_id) {</span>
+<span id="cb6-3"><a href="#cb6-3" aria-hidden="true" tabindex="-1"></a>  results <span class="ot">&lt;-</span> golden <span class="sc">|&gt;</span></span>
+<span id="cb6-4"><a href="#cb6-4" aria-hidden="true" tabindex="-1"></a>    <span class="fu">mutate</span>(</span>
+<span id="cb6-5"><a href="#cb6-5" aria-hidden="true" tabindex="-1"></a>      <span class="at">llm_label =</span> <span class="fu">map_chr</span>(text, classify_one,</span>
+<span id="cb6-6"><a href="#cb6-6" aria-hidden="true" tabindex="-1"></a>                          <span class="at">prompt_file =</span> prompt_file, <span class="at">model =</span> model),</span>
+<span id="cb6-7"><a href="#cb6-7" aria-hidden="true" tabindex="-1"></a>      <span class="at">prompt    =</span> prompt_file,</span>
+<span id="cb6-8"><a href="#cb6-8" aria-hidden="true" tabindex="-1"></a>      <span class="at">model     =</span> model,</span>
+<span id="cb6-9"><a href="#cb6-9" aria-hidden="true" tabindex="-1"></a>      <span class="at">run_id    =</span> run_id,</span>
+<span id="cb6-10"><a href="#cb6-10" aria-hidden="true" tabindex="-1"></a>      <span class="at">ts        =</span> <span class="fu">Sys.time</span>()</span>
+<span id="cb6-11"><a href="#cb6-11" aria-hidden="true" tabindex="-1"></a>    )</span>
+<span id="cb6-12"><a href="#cb6-12" aria-hidden="true" tabindex="-1"></a>  <span class="co"># 모든 실행을 이력으로 축적 (로깅)</span></span>
+<span id="cb6-13"><a href="#cb6-13" aria-hidden="true" tabindex="-1"></a>  <span class="fu">write_csv</span>(results, <span class="fu">str_glue</span>(<span class="st">"runs/{run_id}.csv"</span>))</span>
+<span id="cb6-14"><a href="#cb6-14" aria-hidden="true" tabindex="-1"></a>  results</span>
+<span id="cb6-15"><a href="#cb6-15" aria-hidden="true" tabindex="-1"></a>}</span></code></pre></div><button title="클립보드 복사" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
 </div>
 <div class="callout callout-style-default callout-note no-icon callout-titled" title="설계 코드 — 채점과 비교 (설명용, 계속)">
@@ -551,21 +563,21 @@ confusion human-&gt;model: {('정책', '정책'): 7, ('정쟁', '정쟁'): 5, ('
 </div>
 </div>
 <div class="callout-body-container callout-body">
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb6"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a><span class="co"># 4. 채점 -------------------------------------------------------</span></span>
-<span id="cb6-2"><a href="#cb6-2" aria-hidden="true" tabindex="-1"></a>score <span class="ot">&lt;-</span> <span class="cf">function</span>(results) {</span>
-<span id="cb6-3"><a href="#cb6-3" aria-hidden="true" tabindex="-1"></a>  acc <span class="ot">&lt;-</span> <span class="fu">mean</span>(results<span class="sc">$</span>llm_label <span class="sc">==</span> results<span class="sc">$</span>human_label)</span>
-<span id="cb6-4"><a href="#cb6-4" aria-hidden="true" tabindex="-1"></a>  alpha <span class="ot">&lt;-</span> <span class="fu">kripp.alpha</span>(</span>
-<span id="cb6-5"><a href="#cb6-5" aria-hidden="true" tabindex="-1"></a>    <span class="fu">rbind</span>(results<span class="sc">$</span>human_label, results<span class="sc">$</span>llm_label),</span>
-<span id="cb6-6"><a href="#cb6-6" aria-hidden="true" tabindex="-1"></a>    <span class="at">method =</span> <span class="st">"nominal"</span>)<span class="sc">$</span>value</span>
-<span id="cb6-7"><a href="#cb6-7" aria-hidden="true" tabindex="-1"></a>  cm <span class="ot">&lt;-</span> <span class="fu">table</span>(<span class="at">human =</span> results<span class="sc">$</span>human_label, <span class="at">llm =</span> results<span class="sc">$</span>llm_label)</span>
-<span id="cb6-8"><a href="#cb6-8" aria-hidden="true" tabindex="-1"></a>  <span class="fu">lst</span>(acc, alpha, cm)</span>
-<span id="cb6-9"><a href="#cb6-9" aria-hidden="true" tabindex="-1"></a>}</span>
-<span id="cb6-10"><a href="#cb6-10" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb6-11"><a href="#cb6-11" aria-hidden="true" tabindex="-1"></a><span class="co"># 5. 버전 비교 --------------------------------------------------</span></span>
-<span id="cb6-12"><a href="#cb6-12" aria-hidden="true" tabindex="-1"></a>r2 <span class="ot">&lt;-</span> <span class="fu">run_eval</span>(golden, <span class="st">"prompts/classify_v2.md"</span>, <span class="st">"model-x"</span>, <span class="st">"v2_0707"</span>)</span>
-<span id="cb6-13"><a href="#cb6-13" aria-hidden="true" tabindex="-1"></a>r3 <span class="ot">&lt;-</span> <span class="fu">run_eval</span>(golden, <span class="st">"prompts/classify_v3.md"</span>, <span class="st">"model-x"</span>, <span class="st">"v3_0707"</span>)</span>
-<span id="cb6-14"><a href="#cb6-14" aria-hidden="true" tabindex="-1"></a><span class="fu">score</span>(r2)<span class="sc">$</span>alpha   <span class="co"># 예: 0.56</span></span>
-<span id="cb6-15"><a href="#cb6-15" aria-hidden="true" tabindex="-1"></a><span class="fu">score</span>(r3)<span class="sc">$</span>alpha   <span class="co"># 예: 0.68</span></span></code></pre></div><button title="클립보드 복사" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb7"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a><span class="co"># 4. 채점 -------------------------------------------------------</span></span>
+<span id="cb7-2"><a href="#cb7-2" aria-hidden="true" tabindex="-1"></a>score <span class="ot">&lt;-</span> <span class="cf">function</span>(results) {</span>
+<span id="cb7-3"><a href="#cb7-3" aria-hidden="true" tabindex="-1"></a>  acc <span class="ot">&lt;-</span> <span class="fu">mean</span>(results<span class="sc">$</span>llm_label <span class="sc">==</span> results<span class="sc">$</span>human_label)</span>
+<span id="cb7-4"><a href="#cb7-4" aria-hidden="true" tabindex="-1"></a>  alpha <span class="ot">&lt;-</span> <span class="fu">kripp.alpha</span>(</span>
+<span id="cb7-5"><a href="#cb7-5" aria-hidden="true" tabindex="-1"></a>    <span class="fu">rbind</span>(results<span class="sc">$</span>human_label, results<span class="sc">$</span>llm_label),</span>
+<span id="cb7-6"><a href="#cb7-6" aria-hidden="true" tabindex="-1"></a>    <span class="at">method =</span> <span class="st">"nominal"</span>)<span class="sc">$</span>value</span>
+<span id="cb7-7"><a href="#cb7-7" aria-hidden="true" tabindex="-1"></a>  cm <span class="ot">&lt;-</span> <span class="fu">table</span>(<span class="at">human =</span> results<span class="sc">$</span>human_label, <span class="at">llm =</span> results<span class="sc">$</span>llm_label)</span>
+<span id="cb7-8"><a href="#cb7-8" aria-hidden="true" tabindex="-1"></a>  <span class="fu">lst</span>(acc, alpha, cm)</span>
+<span id="cb7-9"><a href="#cb7-9" aria-hidden="true" tabindex="-1"></a>}</span>
+<span id="cb7-10"><a href="#cb7-10" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb7-11"><a href="#cb7-11" aria-hidden="true" tabindex="-1"></a><span class="co"># 5. 버전 비교 --------------------------------------------------</span></span>
+<span id="cb7-12"><a href="#cb7-12" aria-hidden="true" tabindex="-1"></a>r2 <span class="ot">&lt;-</span> <span class="fu">run_eval</span>(golden, <span class="st">"prompts/classify_v2.md"</span>, <span class="st">"model-x"</span>, <span class="st">"v2_0707"</span>)</span>
+<span id="cb7-13"><a href="#cb7-13" aria-hidden="true" tabindex="-1"></a>r3 <span class="ot">&lt;-</span> <span class="fu">run_eval</span>(golden, <span class="st">"prompts/classify_v3.md"</span>, <span class="st">"model-x"</span>, <span class="st">"v3_0707"</span>)</span>
+<span id="cb7-14"><a href="#cb7-14" aria-hidden="true" tabindex="-1"></a><span class="fu">score</span>(r2)<span class="sc">$</span>alpha   <span class="co"># 예: 0.56</span></span>
+<span id="cb7-15"><a href="#cb7-15" aria-hidden="true" tabindex="-1"></a><span class="fu">score</span>(r3)<span class="sc">$</span>alpha   <span class="co"># 예: 0.68</span></span></code></pre></div><button title="클립보드 복사" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
 </div>
 <p>핵심 설계 결정 세 가지를 짚는다.</p>
@@ -676,9 +688,9 @@ confusion human-&gt;model: {('정책', '정책'): 7, ('정쟁', '정쟁'): 5, ('
 <section id="실습-과제" class="level2">
 <h2 class="anchored" data-anchor-id="실습-과제">실습 과제</h2>
 <ol type="1">
-<li><strong>골든셋 구축과 첫 평가.</strong> 자신의 어노테이션 과제(없으면 저장소의 국회 회의록 연습 데이터)에서 학습용 골든셋 100건을 구축하라(연구용 최종 평가 크기는 별도로 설계한다) — 코더 2인, α 보고, 경계 사례 포함. 5.3.3의 하니스로 첫 평가를 실행하고 α·혼동 행렬을 보고하라.</li>
-<li><strong>프롬프트 이력표.</strong> 오류 분석 → 개정 → 재평가를 두 차례 반복하고, 5.3.3 형식의 버전 이력표와 최종 버전 선택의 근거를 한 단락으로 서술하라.</li>
-<li><strong>실패 도감 적용.</strong> 자신의 실행 로그에서 실패 사례 10건을 찾아 5.5의 유형으로 분류하고, 유형별 방어책을 하니스에 반영하라. 반영 전후의 성능을 비교하라.</li>
+<li><strong>골든셋 확인과 첫 평가.</strong> 기본 경로에서는 공개 합성 20건으로 정확도·혼동행렬과 오분류 3건을 보고하라. 실제 연구로 확장할 때는 별도 자료 100건을 학습용으로 준비해 코더 2인의 독립 코딩과 α 계산을 추가한다(연구용 최종 평가 크기는 별도로 설계한다). 공개 자료에는 100건이나 두 코더의 원판정이 없고, 모의 구현은 α를 계산하지 않는다.</li>
+<li><strong>프롬프트 이력표.</strong> 기본 경로에서는 프롬프트를 바꾸고 다시 실행해 판정이 변하지 않음을 확인하고, 왜 모델 개선을 평가한 것이 아닌지 적어라. 실제 LLM 연결을 구현한 확장 경로에서는 오류 분석 → 개정 → 재평가를 두 차례 반복하고 버전 이력표와 선택 근거를 작성한다.</li>
+<li><strong>실패 도감 적용.</strong> 기본 경로에서는 모의 오분류 3건의 키워드 규칙과 한계를 읽어라. 별도 실행 로그가 있는 확장 경로에서는 실패 사례 10건을 5.5의 유형으로 분류하고 방어책 반영 전후의 성능을 비교한다. 사례가 모자라면 없는 실패를 만들지 말고 관측 건수를 보고한다.</li>
 <li><strong>(심화) 카나리아 설계.</strong> 본 데이터 처리에 골든셋 카나리아를 섞는 스크립트를 작성하고, 배치별 정확도 그래프를 산출하라.</li>
 </ol>
 </section>
