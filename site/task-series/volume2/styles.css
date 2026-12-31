@@ -55,3 +55,15 @@ div.callout.callout-style-default > .callout-header {
 .callout.callout-style-default .callout-body pre:not(.sourceCode) {
   overflow-x: auto;
 }
+
+/* Approved palette A. Color-only overrides preserve Quarto navigation and content. */
+:root{--bs-body-bg:#fafbfc;--bs-body-color:#292d32;--bs-link-color:#8b243b;--bs-link-hover-color:#681a2c}
+body,.sidebar,.sidebar-navigation,.navbar{background-color:#fafbfc;color:#292d32}
+h1,h2,h3,h4,.sidebar-title,.navbar-title{color:#8b243b}
+a{color:#8b243b;text-underline-offset:3px}main p a,main li a{text-decoration:underline}
+a:hover{color:#681a2c}a:focus,button:focus,input:focus{outline:3px solid #8b243b!important;outline-offset:4px!important}
+.btn-primary{background:#8b243b;border-color:#8b243b;color:#fff}
+div.callout.callout-style-default{background:#fafbfc;border-color:#8797a9}
+div.callout.callout-style-default>.callout-header{background:#eef2f6;color:#292d32}
+pre.sourceCode,div.sourceCode{background:#eef2f6}
+.sidebar nav[role=doc-toc] ul>li>a.active,.sidebar-item-container .active{color:#8b243b!important}
