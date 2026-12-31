@@ -1,0 +1,7 @@
+Date: 2026-11-07 Asia/Seoul
+2.1.283 (Claude Code)
+Rscript (R) version 4.5.1 (2025-06-13)
+Model: CLI default; no --model override
+Settings: project only; hooks disabled; auto memory disabled; MCP disabled
+Observed model: claude-opus-5-5
+Observed Claude Code version: 2.1.283

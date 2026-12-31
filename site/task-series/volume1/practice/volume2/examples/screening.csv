@@ -1,0 +1,7 @@
+id,decision,reason,stage,study_id,origin
+B18,include,미국 성인 노출 실험; HTML 확인,full-text review,B18,editor-selected
+A20,include,이용 중단 실험; 저자 원고 판본 확인,full-text review,A20,editor-selected
+N23,include,노출 감소 실험; PDF 및 정정 확인,full-text review,N23,editor-selected
+A19,duplicate,A20과 같은 연구의 다른 판본,record screening,A20,editor-selected duplicate
+L23,exclude,1차 실험연구가 아닌 리뷰; 품질 판단 아님,record screening,L23,editor-selected study-type exclusion
+G23,pending,이번 환경에서 전문 대조 미완료; 결론에 근거한 제외 아님,record screening,G23,editor-selected pending

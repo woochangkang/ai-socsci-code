@@ -297,6 +297,9 @@ def main() -> None:
         rel_prefix="../",
     ), encoding="utf-8")
 
+    shutil.copytree(ROOT / "site" / "task-series", OUT / "task-series")
+    home = OUT / "index.html"
+    home.write_text(home.read_text().replace("<main>", '<main><section class="card"><h2>AI와 함께하는 사회과학 연구 새 판</h2><p><a href="task-series/">새 제1권과 제2권, 실습 및 여섯 권 표지 보기</a></p><p>제3권부터 제6권은 표지 시안입니다. 기존 판 링크는 그대로 제공합니다.</p></section>'))
     print(f"wrote site to {OUT}")
 
 

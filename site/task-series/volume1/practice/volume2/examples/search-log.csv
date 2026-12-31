@@ -1,0 +1,3 @@
+search_id,date,engine,query,filters,order,observed_file,limitation
+S-EN,2026-12-31,general web search,social media polarization randomized experiment United States Facebook Twitter deactivation,none specified,returned tool order; ranking not guaranteed,search-observed.csv,not a comprehensive academic database search
+S-KO,2026-12-31,"general web search; KCI pages found, NOT KCI internal search",소셜미디어 정치적 양극화 노출 실험 논문 KCI,none specified,returned tool order; ranking not guaranteed,search-observed.csv,Korean candidate full-text review not performed

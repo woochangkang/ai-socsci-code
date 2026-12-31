@@ -1,0 +1,1 @@
+`R/01_gender.R`, `output/gender_counts.csv`, `PROGRESS.md`를 만들었고, 스크립트는 `Rscript R/01_gender.R`로 실행했습니다. 실제 빈도는 남성 143명, 여성 157명이고 합계 300명은 자료 행 수 300과 같습니다. 코드 검사에서 성별 결측은 0건, 남성·여성 외의 값은 없었고, `git status`에도 `data-raw/` 변경은 없었습니다. `PROGRESS.md`에는 사람의 코드 검토와 git commit이 아직 남았다고 적었습니다.
